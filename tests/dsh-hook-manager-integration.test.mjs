@@ -66,7 +66,7 @@ function fakeExecFile(file, args, options, callback) {
     }));
     return done(null, { stdout: "", stderr: "" });
   }
-  if (String(file).endsWith("/dsh") && args?.[0] === "plugin" && args?.[1] === "--profile" && args?.[2] === "desktop") {
+  if (/(?:^|[/\\])dsh(?:\.cmd)?$/i.test(String(file)) && args?.[0] === "plugin" && args?.[1] === "--profile" && args?.[2] === "desktop") {
     const packagePath = join(targetDir, "package.json");
     const pkg = JSON.parse(readFileSync(packagePath, "utf8"));
     pkg.dsh = pkg.dsh || { profile: { bundles: [] } };

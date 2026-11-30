@@ -14,7 +14,9 @@ function bundledDshLauncherFromExecutable(executablePath) {
   const marker = "/Contents/MacOS/DeepSeek Harness";
   const index = normalized.lastIndexOf(marker);
   if (index < 0) return "";
-  return path.join(normalized.slice(0, index), ...LAUNCHER_TAIL);
+  // The executable path is a macOS app path. path.join on Windows would turn
+  // the leading slash into a drive-relative backslash path.
+  return path.posix.join(normalized.slice(0, index), ...LAUNCHER_TAIL);
 }
 
 function bundledDshLauncherCandidates(homeDir) {

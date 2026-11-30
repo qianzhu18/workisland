@@ -17,6 +17,9 @@ function harness(initialConfig = "") {
   if (initialConfig !== null) fs.writeFileSync(configPath, initialConfig, "utf8");
   const manager = new CodexMcpConfigManager({
     homeDir,
+    // The cases below describe the macOS launcher. Windows CI must not pick
+    // that up from process.platform; the win32 case sets platform itself.
+    platform: "darwin",
     command: "/Applications/WorkIsland.app/Contents/MacOS/WorkIsland",
     serverPath: "/Applications/WorkIsland.app/Contents/Resources/app.asar/src/island/workisland-mcp/index.mjs",
     now: () => 1_800_000_000_000,
