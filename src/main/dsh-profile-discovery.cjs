@@ -14,6 +14,11 @@ function isDesktopDshProcess(line) {
   return DSH_DESKTOP_APP_PATTERN.test(line) || DSH_DESKTOP_HELPER_PATTERN.test(line);
 }
 
+function desktopAppPathFromLine(line) {
+  const match = String(line).match(/(\/[^\n]*?DeepSeek Harness\.app)\/Contents\/MacOS\/DeepSeek Harness(?:"|\s|$)/);
+  return match ? `${match[1]}/Contents/MacOS/DeepSeek Harness` : "";
+}
+
 function defaultDshHome() {
   return process.env.DSH_HOME || path.join(os.homedir(), ".dsh");
 }
@@ -46,6 +51,7 @@ function discoverRunningDshProfiles(psOutput, options = {}) {
     const homeDir = (homeMatch?.[1] || defaultHomeDir || "").trim();
     if (!name || !homeDir) continue;
     const profileDir = profileDirFor(homeDir, name);
+    const appPath = isDesktopClient ? desktopAppPathFromLine(line) : "";
     // 桌面客户端会带一串 Helper 进程；都映射到同一个 desktop profile，
     // Map 按 profileDir 去重，但优先保留主进程（非 Helper）的 pid。
     const existing = profiles.get(profileDir);
@@ -53,11 +59,20 @@ function discoverRunningDshProfiles(psOutput, options = {}) {
     if (!existing || (existing.record.name === "desktop" && isDesktopClient && existing.isHelper && !isHelper)) {
       profiles.set(profileDir, {
         isHelper,
-        record: { pid: Number(pidMatch[1]), name, ...(portMatch ? { port: Number(portMatch[1]) } : {}), homeDir, profileDir }
+        record: {
+          pid: Number(pidMatch[1]),
+          name,
+          ...(portMatch ? { port: Number(portMatch[1]) } : {}),
+          homeDir,
+          profileDir,
+          ...(appPath ? { appPath } : existing?.record.appPath ? { appPath: existing.record.appPath } : {})
+        }
       });
+    } else if (appPath && !existing.record.appPath) {
+      existing.record.appPath = appPath;
     }
   }
   return [...profiles.values()].map(({ record }) => record);
 }
 
-module.exports = { discoverRunningDshProfiles, isDesktopDshProcess, DSH_SUBCOMMANDS, defaultDshHome };
+module.exports = { discoverRunningDshProfiles, isDesktopDshProcess, desktopAppPathFromLine, DSH_SUBCOMMANDS, defaultDshHome };

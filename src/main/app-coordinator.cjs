@@ -27,6 +27,8 @@ const { PluginHookManager, DeepSeekHarnessHookManager } = require("./hooks-custo
 const { ZCodeHookManager, WorkBuddyHookManager, CodeBuddyHookManager, QoderHookManager } = require("./hooks-work-agents.cjs");
 const { KiroHookManager } = require("./hooks-kiro.cjs");
 const { GrokBuildHookManager } = require("./hooks-grok-build.cjs");
+const { GrokBotHookManager } = require("./hooks-grok-bot.cjs");
+const { createGrokBotWatcher } = require("./grok-bot-watcher.cjs");
 const { AlmaHookManager } = require("./hooks-alma.cjs");
 const { AlmaApprovalBridge } = require("./alma-approvals.cjs");
 const { DuMateHookManager } = require("./hooks-dumate.cjs");
@@ -463,6 +465,7 @@ function createAppCoordinatorClass({
         ["dsh", new DeepSeekHarnessHookManager()],
         ["kiro", new KiroHookManager()],
         ["grok-build", new GrokBuildHookManager()],
+        ["grok-bot", new GrokBotHookManager()],
         ["alma", new AlmaHookManager()]
       ]);
       for (const plugin of AGENT_PLUGINS) {
@@ -632,6 +635,7 @@ function createAppCoordinatorClass({
       this.bridge.start();
       this.dumateWatcher?.start();
       this.qoderWatcher?.start();
+      this.syncGrokBotWatcher();
       log.info("[Watchers] started: dumate=%s qoder=%s", !!this.dumateWatcher, !!this.qoderWatcher);
       void this.sessionSearch.start();
       this.syncRemoteBridge();
@@ -999,6 +1003,23 @@ function createAppCoordinatorClass({
     }
     // 后台巡检：DSH 中途升级/重置 profile 会清掉 bridge，而启动时的自动修复
     // 只跑一次。这里每 5 分钟检测一次，缺失就静默补装（失败 10 分钟后再试）。
+    syncGrokBotWatcher() {
+      const enabled = this.settings?.hookToggles?.["grok-bot"] === true;
+      if (!enabled || !this.bridge) {
+        this.grokBotWatcher?.stop();
+        return;
+      }
+      if (!this.grokBotWatcher) {
+        this.grokBotWatcher = createGrokBotWatcher({
+          logger: log,
+          onEvent: (event) => {
+            this.bridge.emit("agentEvent", event);
+            void this.hookManagers.get("grok-bot")?.recordEvent?.(event);
+          }
+        });
+      }
+      this.grokBotWatcher.start();
+    }
     startDshWatchdog() {
       if (this.dshWatchdogTimer) return;
       this.dshWatchdogTimer = setInterval(() => {
@@ -1088,6 +1109,7 @@ function createAppCoordinatorClass({
       this.atollPanel.close();
       this.dumateWatcher?.stop();
       this.qoderWatcher?.stop();
+      this.grokBotWatcher?.stop();
       this.sessionSearch.dispose();
       this.remoteTunnels?.stopAll();
       this.remoteBridge.stop();
@@ -1524,6 +1546,7 @@ function createAppCoordinatorClass({
       // Alma 审批桥跟随开关与审批模式（bridge/trust/native）即时启停。
       if (("hookToggles" in (partial ?? {})) || ("approvalModes" in (partial ?? {}))) {
         this.almaApprovalBridge?.sync();
+        this.syncGrokBotWatcher();
       }
       if ("atollIntegrationEnabled" in partial || "agentDisplayTarget" in partial) {
         this.atollPanel.close();

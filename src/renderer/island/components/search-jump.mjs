@@ -14,7 +14,7 @@ export function buildResumeCommand(result) {
 }
 
 /** 这些 Agent 的会话在各自的桌面客户端里：点击直接激活客户端（未运行则拉起）。 */
-export const CLIENT_TOOLS = new Set(["zcode", "qoder", "dumate", "workbuddy", "codebuddy"]);
+export const CLIENT_TOOLS = new Set(["zcode", "qoder", "dumate", "workbuddy", "codebuddy", "dsh", "grok-bot"]);
 
 export function buildFallbackCopyText(result) {
   if (!result) return "";

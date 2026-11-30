@@ -8,6 +8,7 @@ const { GeminiAdapter, HermesAdapter, AidenAdapter, TraexCliAdapter } = require(
 const { ZCodeAdapter, WorkBuddyAdapter, CodeBuddyAdapter, QoderAdapter } = require("./adapters-work-agents.cjs");
 const { KiroAdapter } = require("./adapters-kiro.cjs");
 const { GrokBuildAdapter } = require("./adapters-grok-build.cjs");
+const { GrokBotAdapter } = require("./adapters-grok-bot.cjs");
 const { AlmaAdapter } = require("./adapters-alma.cjs");
 const { DeepSeekHarnessAdapter } = require("./adapters-dsh.cjs");
 
@@ -34,6 +35,7 @@ function createLocalHookAdapterRegistry() {
     new TraexCliAdapter(),
     new KiroAdapter(),
     new GrokBuildAdapter(),
+    new GrokBotAdapter(),
     new AlmaAdapter()
   ];
   const registry = new Map(adapters.map((adapter) => [adapter.agentId, adapter]));

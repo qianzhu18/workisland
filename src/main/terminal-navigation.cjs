@@ -230,6 +230,8 @@ function createTerminalNavigation({
     // 内嵌的 qoderclicn（两者共用 ~/.qoder/settings.json，issue #158）。
     kiro: "dev.kiro.desktop",
     alma: "com.yetone.alma",
+    "deepseek harness": "com.deepseek.dsh",
+    "grok bot": "com.anysphere.sand",
     qoder: "com.qoder.ide",
     qoderide: "com.qoder.ide",
     qwenworkcn: "cn.qwenwork.desktop.mac",
@@ -1702,6 +1704,10 @@ function createTerminalNavigation({
         await jumpVSCodeFamily(target, "windsurf");
       } else if (app === "antigravity") {
         await jumpVSCodeFamily(target, "antigravity");
+      } else if (app === "deepseek harness") {
+        await activateMacAppByBundle("com.deepseek.dsh");
+      } else if (app === "grok bot" || app === "grok-bot") {
+        await activateMacAppByBundle("com.anysphere.sand");
       } else if (app === "intellij idea" || app === "webstorm" || app === "pycharm" || app === "goland" || app === "clion" || app === "rubymine" || app === "phpstorm" || app === "rider" || app === "rustrover") {
         await jumpJetBrains(target, app);
       } else if (app === "tmux") {
@@ -2019,6 +2025,8 @@ function createTerminalNavigation({
       opencode: ["com.opencode.app", "com.opencode.desktop", "ai.opencode.desktop"],
       workbuddy: ["com.workbuddy.workbuddy"],
       codebuddy: ["com.tencent.codebuddycn"],
+      dsh: ["com.deepseek.dsh"],
+      "grok-bot": ["com.anysphere.sand"],
       cursor: [CURSOR_BUNDLE_ID],
       codex: [CODEX_APP_BUNDLE_ID],
       claude: [CLAUDE_DESKTOP_BUNDLE_ID],

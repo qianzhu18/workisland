@@ -3,6 +3,14 @@ import { test } from "node:test";
 
 const bridge = await import("../resources/dsh-workisland-bridge/index.mjs");
 
+test("desktop DeepSeek Harness is recognized without treating a mixed CLI profile as desktop", () => {
+  assert.equal(bridge.isDesktopDshRuntime({ env: { DSH_PROFILE: "desktop" } }), true);
+  assert.equal(bridge.isDesktopDshRuntime({ argv: ["/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness"] }), true);
+  assert.equal(bridge.isDesktopDshRuntime({ cwd: "/Users/bao/.dsh/profiles/desktop" }), true);
+  assert.equal(bridge.isDesktopDshRuntime({ profiles: [{ name: "desktop" }] }), true);
+  assert.equal(bridge.isDesktopDshRuntime({ profiles: [{ name: "web" }, { name: "desktop" }], cwd: "/tmp/project", env: {} }), false);
+});
+
 test("DSH bridge claims approval only when WorkIsland returns a decision", async () => {
   const listeners = new Map();
   const ctx = { on: (name, listener) => listeners.set(name, listener) };

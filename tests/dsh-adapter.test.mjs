@@ -37,6 +37,22 @@ test("DSH lifecycle events retain the deployment URL as a jump target", () => {
   }]);
 });
 
+test("desktop DeepSeek Harness jumps back to the app instead of a web port", () => {
+  const adapter = new DeepSeekHarnessAdapter();
+  const ctx = context();
+  adapter.handleHook("client", {
+    session_id: "desktop-session",
+    hook_event_name: "SessionStart",
+    dsh_surface: "desktop",
+    dsh_url: "http://127.0.0.1:3080/"
+  }, ctx);
+  assert.deepEqual(ctx.jumpTargets, [{
+    sessionId: "desktop-session",
+    tool: "dsh",
+    target: { terminal_app: "DeepSeek Harness" }
+  }]);
+});
+
 test("DSH approval requests open an actionable Island approval", () => {
   const adapter = new DeepSeekHarnessAdapter();
   const ctx = context();
