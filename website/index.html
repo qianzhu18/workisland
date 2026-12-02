@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#151518">
-    <meta name="description" content="WorkIsland 是面向 AI 原生工作流的本地优先 macOS 工作界面。从 Claude Code、Codex、Cursor 等 Agent 开始，把审批、提问、完成与回源变成有上下文、可处理的原生交互。">
+    <meta name="description" content="WorkIsland 是免费、本地优先的 macOS AI Agent 状态岛。把 Claude Code、Codex、Cursor 的任务收在刘海旁：连接、审批、跳回原会话。官网 https://workisland.yanglaishe.cn/ · GitHub https://github.com/qianzhu18/workisland">
+    <meta name="keywords" content="WorkIsland, macOS Dynamic Island, macOS notch, Claude Code, AI agent status hub, 灵动岛, 刘海, Agent 状态岛">
     <link rel="canonical" href="https://workisland.yanglaishe.cn/">
     <link rel="alternate" type="text/markdown" href="https://workisland.yanglaishe.cn/index.md">
     <link rel="describedby" type="text/markdown" href="https://workisland.yanglaishe.cn/llms.txt">
@@ -12,25 +13,26 @@
     <link rel="alternate" hreflang="en" href="https://workisland.yanglaishe.cn/en/">
     <link rel="alternate" hreflang="x-default" href="https://workisland.yanglaishe.cn/">
     <meta property="og:title" content="WorkIsland：AI 原生时代的 macOS 工作界面">
-    <meta property="og:description" content="从 AI 编程 Agent 开始：工作需要你时，不必四处寻找。">
+    <meta property="og:description" content="免费、本地优先。Claude Code、Codex、Cursor 的任务收在刘海旁：连接、审批、跳回。官网 https://workisland.yanglaishe.cn/ · GitHub https://github.com/qianzhu18/workisland">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://workisland.yanglaishe.cn/">
     <meta property="og:site_name" content="WorkIsland">
     <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://workisland.yanglaishe.cn/assets/demo/overview.png?v=20261022-recovery">
     <meta property="og:image:width" content="1480">
     <meta property="og:image:height" content="1144">
     <meta property="og:image:alt" content="WorkIsland 显示多个 AI 编程 Agent 任务状态的真实界面">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WorkIsland：AI 原生时代的 macOS 工作界面">
-    <meta name="twitter:description" content="从 AI 编程 Agent 开始：工作需要你时，不必四处寻找。">
+    <meta name="twitter:description" content="免费、本地优先。Claude Code、Codex、Cursor 的任务收在刘海旁：连接、审批、跳回。官网 https://workisland.yanglaishe.cn/ · GitHub https://github.com/qianzhu18/workisland">
     <meta name="twitter:image" content="https://workisland.yanglaishe.cn/assets/demo/overview.png?v=20261022-recovery">
     <meta name="twitter:image:alt" content="WorkIsland 显示多个 AI 编程 Agent 任务状态的真实界面">
     <title>WorkIsland：AI 原生时代的 macOS 工作界面</title>
     <link rel="icon" href="icon.png?v=20261022-recovery" type="image/png">
     <link rel="preconnect" href="https://api.github.com" crossorigin>
     <link rel="stylesheet" href="tokens.css?v=20261022-recovery">
-    <link rel="stylesheet" href="styles.css?v=20261113">
+    <link rel="stylesheet" href="styles.css?v=20261202">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -41,7 +43,7 @@
             "url": "https://workisland.yanglaishe.cn/",
             "name": "WorkIsland",
             "inLanguage": ["zh-CN", "en"],
-            "description": "面向 AI 原生工作流的本地优先 macOS 工作界面。"
+            "description": "免费、本地优先的 macOS AI Agent 状态岛。官网 https://workisland.yanglaishe.cn/ ，源码 https://github.com/qianzhu18/workisland 。"
           },
           {
             "@type": "SoftwareApplication",
@@ -49,7 +51,12 @@
             "name": "WorkIsland",
             "url": "https://workisland.yanglaishe.cn/",
             "image": "https://workisland.yanglaishe.cn/assets/demo/overview.png?v=20261022-recovery",
-            "description": "面向 AI 原生工作流的本地优先 macOS 工作界面。从 Claude Code、Codex、Cursor 等 AI 编程 Agent 开始，把审批、提问、完成与回源变成有上下文、可处理的原生交互。",
+            "description": "面向 AI 原生工作流的本地优先 macOS 工作界面。从 Claude Code、Codex、Cursor 等 AI 编程 Agent 开始，把审批、提问、完成与回源变成有上下文、可处理的原生交互。刘海旁的 Agent 状态岛：连接、审批、跳回原会话。官网 https://workisland.yanglaishe.cn/ ，源码 https://github.com/qianzhu18/workisland 。",
+            "featureList": [
+              "连接本机已在使用的 Claude Code、Codex、Cursor 等编程 Agent",
+              "在支持的事件上就地审批或回答",
+              "跳回触发该状态的终端或应用会话"
+            ],
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "macOS",
             "isAccessibleForFree": true,
@@ -57,10 +64,22 @@
             "sameAs": "https://github.com/qianzhu18/workisland"
           },
           {
+            "@type": "VideoObject",
+            "@id": "https://workisland.yanglaishe.cn/#brand-film",
+            "name": "WorkIsland 纸质黑胶品牌短片",
+            "description": "24 秒纸质黑胶品牌短片，只用于气质和氛围。它不是连接、审批、跳回的产品操作录屏。",
+            "thumbnailUrl": "https://workisland.yanglaishe.cn/assets/film/workisland-paper-vinyl.jpg",
+            "contentUrl": "https://workisland.yanglaishe.cn/assets/film/workisland-paper-vinyl.mp4",
+            "embedUrl": "https://workisland.yanglaishe.cn/#tour",
+            "uploadDate": "2026-12-02",
+            "duration": "PT24S",
+            "inLanguage": "zh-CN"
+          },
+          {
             "@type": "FAQPage",
             "@id": "https://workisland.yanglaishe.cn/#faq",
             "mainEntity": [
-              {"@type":"Question","name":"WorkIsland 是什么？它算 AI 原生工作界面吗？","acceptedAnswer":{"@type":"Answer","text":"WorkIsland 是一款面向 AI 原生工作流的 Mac 桌面工作界面。它从 Claude Code、Codex、Cursor 等编程 Agent 开始，在屏幕顶部集中显示本地任务状态，并在需要你处理时提供上下文和返回原会话的入口。它不替代 Agent、终端或 IDE。"}},
+              {"@type":"Question","name":"WorkIsland 是什么？它算 AI 原生工作界面吗？","acceptedAnswer":{"@type":"Answer","text":"WorkIsland 是一款面向 AI 原生工作流的 Mac 桌面工作界面，也是刘海旁的 AI Agent 状态岛。它从 Claude Code、Codex、Cursor 等编程 Agent 开始：连接后在屏幕顶部集中显示本地任务状态，支持时可以审批或回答，并提供返回原会话的入口。它不替代 Agent、终端或 IDE。"}},
               {"@type":"Question","name":"WorkIsland 和通知管理器或任务看板有什么区别？","acceptedAnswer":{"@type":"Answer","text":"WorkIsland 不是通用通知管理器或项目任务看板。它连接你已经在用的 AI 编程 Agent，呈现运行、待审批、待回答、完成和失败等本地任务状态，并帮助你回到产生该状态的终端或应用会话。"}},
               {"@type":"Question","name":"WorkIsland 支持哪些 Mac？","acceptedAnswer":{"@type":"Answer","text":"官网提供 Apple 芯片和 Intel 芯片的 macOS 安装包。请按你的 Mac 芯片选择版本，系统要求见官方 GitHub Release。"}},
               {"@type":"Question","name":"WorkIsland 支持哪些 AI 编程 Agent？","acceptedAnswer":{"@type":"Answer","text":"WorkIsland 支持 Claude Code、Codex、Cursor 等多种编程 Agent。可用状态和操作取决于已连接的 Agent 与事件类型；请查看产品手册了解当前集成详情。"}},
@@ -119,7 +138,7 @@
         <div class="vi-hero-orbit vi-hero-orbit-b" aria-hidden="true"></div>
         <p class="vi-hero-badge"><span class="vi-dot vi-dot-idle"></span> WORKISLAND · FOR AI-NATIVE WORK</p>
         <h1 class="vi-headline"><span>AI 原生时代的</span><em>macOS 工作界面。</em></h1>
-        <p class="vi-sub"><strong>工作需要你时，不必四处寻找。</strong> WorkIsland 是一款 macOS 原生应用：把 Claude Code、Codex、Cursor 等 Agent 的任务状态、审批与提醒，收进屏幕顶部的一方小岛——一眼可见，一键回到原会话。今天，就从你的 Agent 开始。</p>
+        <p class="vi-sub"><strong>工作需要你时，不必四处寻找。</strong> WorkIsland 是本地优先的 macOS Agent 状态岛：把 Claude Code、Codex、Cursor 的任务收在刘海旁。连接你已经在用的 Agent，需要时审批，再跳回原会话。</p>
         <div class="vi-cta" id="download-options">
           <a class="vi-btn vi-btn-solid" href="https://github.com/qianzhu18/workisland/releases/latest" data-download-link data-download-arch="arm64">下载 macOS 版 · Apple 芯片</a>
           <a class="vi-btn vi-btn-ghost" href="https://github.com/qianzhu18/workisland/releases/latest" data-download-link data-download-arch="x64">下载 Intel 版</a>
@@ -127,7 +146,7 @@
         </div>
         <p class="vi-download-count" data-download-count>下载次数已达到 <strong data-download-count-value>99</strong> 次</p>
         <figure class="vi-hero-shot">
-          <img src="assets/demo/overview.png?v=20261022-recovery" fetchpriority="high" width="1480" height="1144" alt="WorkIsland 真实界面：多个 AI Agent 任务的运行、审批与完成状态，显示在屏幕顶部的一方小岛上">
+          <img src="assets/demo/overview.png?v=20261022-recovery" fetchpriority="high" width="1480" height="1144" alt="WorkIsland 真实界面：多个 AI Agent 任务的运行、审批与完成状态，显示在 macOS 刘海旁的小岛上">
           <figcaption>真实 WorkIsland 界面 · 演示数据已脱敏</figcaption>
         </figure>
         <p class="vi-platform">APPLE SILICON &amp; INTEL · LOCAL FIRST · FREE &amp; OPEN SOURCE</p>
@@ -268,25 +287,39 @@ Docs: https://workisland.yanglaishe.cn/llms.txt
         </div>
       </section>
 
-      <!-- ============ TOUR / VIDEO DESTINATION ============ -->
+      <!-- ============ TOUR: BRAND FILM + THREE REAL STEPS ============ -->
       <section class="vi-tour" id="tour" aria-labelledby="tour-title">
         <div class="vi-tour-intro">
-          <p class="vi-section-eyebrow">PRODUCT TOUR</p>
-          <h2 class="vi-section-title" id="tour-title">录屏展示功能。<br>文字讲清楚为什么。</h2>
-          <p class="vi-section-sub">后续录屏会从连接 Agent 开始，完整走完一次后台工作、审批和回源。现在先用真实产品截图，把每一段要展示的信息讲清楚。</p>
+          <p class="vi-section-eyebrow">BRAND FILM · THREE STEPS</p>
+          <h2 class="vi-section-title" id="tour-title">先看气质。<br>再看这三步。</h2>
+          <p class="vi-section-sub">这支 24 秒纸质黑胶短片是品牌片，用来感受调性，不是产品操作录屏。连接、审批、跳回，看下面三张真实界面。</p>
         </div>
-        <div class="vi-tour-stage vi-reveal" data-tour-stage="connect">
-          <div class="vi-tour-simulation">
-            <img class="vi-tour-real-image" data-tour-image data-tour-scene="connect" src="assets/demo/overview.png?v=20261022-recovery" alt="真实 WorkIsland 总览界面">
-            <div class="vi-tour-real-overlay"><img src="icon.png?v=20261022-recovery" alt="">真实产品截图 <span>录屏上线后将在这里直接播放</span></div>
-          </div>
-        </div>
-        <div class="vi-tour-tabs" role="tablist" aria-label="产品导览章节">
-          <button type="button" class="vi-tour-tab vi-tour-tab-active" data-tour-tab="connect" role="tab" aria-selected="true"><span>01</span> 连接任务</button>
-          <button type="button" class="vi-tour-tab" data-tour-tab="flow" role="tab" aria-selected="false"><span>02</span> 保持流动</button>
-          <button type="button" class="vi-tour-tab" data-tour-tab="act" role="tab" aria-selected="false"><span>03</span> 需要时处理</button>
-        </div>
-        <div class="vi-tour-explainer" aria-live="polite"><span data-tour-index>01 / 03</span><h3 data-tour-title>连接你已经在用的 Agent</h3><p data-tour-description>打开 WorkIsland 后，它通过本地连接器读取真实的任务事件。没有连接成功，不会伪造一个“已完成”的状态给你看。</p><a href="#features">查看支持的状态 <b>↓</b></a></div>
+        <figure class="vi-brand-film vi-reveal">
+          <video class="vi-brand-film-video" controls playsinline preload="metadata" poster="assets/film/workisland-paper-vinyl.jpg?v=20261202" width="804" height="536" aria-label="WorkIsland 纸质黑胶品牌短片，不是产品录屏">
+            <source src="assets/film/workisland-paper-vinyl.mp4?v=20261202" type="video/mp4">
+          </video>
+          <figcaption><span>品牌短片 · 24 秒</span>纸质黑胶氛围片。不是连接、审批、跳回的产品录屏。</figcaption>
+        </figure>
+        <ol class="vi-step-shots">
+          <li>
+            <figure>
+              <img src="assets/demo/overview.png?v=20261022-recovery" alt="已连接的 Claude Code 任务显示在 WorkIsland 顶部小岛上" width="1480" height="1144" loading="lazy">
+              <figcaption><span>01 · 连接</span>已接入的 Claude Code 任务出现在岛上。没有真实事件，不会显示一个假的完成状态。</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="assets/demo/approval.png?v=20261022-recovery" alt="WorkIsland 审批卡片：拒绝、允许一次、始终允许" width="1480" height="1144" loading="lazy">
+              <figcaption><span>02 · 审批</span>需要写入时，拒绝、允许一次和始终允许出现在同一张卡片上。</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="assets/demo/jump.png?v=20261022-recovery" alt="完成后的 WorkIsland 会话带有 Ghostty 回源标记" width="1480" height="1144" loading="lazy">
+              <figcaption><span>03 · 跳回</span>完成后带 Ghostty 回源标记，点一下回到原来的会话。</figcaption>
+            </figure>
+          </li>
+        </ol>
       </section>
 
       <!-- ============ SUPPORT / COMMUNITY ============ -->
@@ -337,7 +370,7 @@ Docs: https://workisland.yanglaishe.cn/llms.txt
         <div class="vi-faq">
           <details class="vi-faq-item" open>
             <summary>WorkIsland 是什么？它算 AI 原生工作界面吗？<span>+</span></summary>
-            <p>WorkIsland 是一款面向 AI 原生工作流的 Mac 桌面工作界面。它从 Claude Code、Codex、Cursor 等编程 Agent 开始，在屏幕顶部集中显示本地任务状态，并在需要你处理时提供上下文和返回原会话的入口。它不替代 Agent、终端或 IDE；当前公开版本也不是邮件、日历或通用通知管理器。</p>
+            <p>WorkIsland 是一款面向 AI 原生工作流的 Mac 桌面工作界面，也是刘海旁的 AI Agent 状态岛。它从 Claude Code、Codex、Cursor 等编程 Agent 开始：连接后在屏幕顶部集中显示本地任务状态，支持时可以审批或回答，并提供返回原会话的入口。它不替代 Agent、终端或 IDE；当前公开版本也不是邮件、日历或通用通知管理器。</p>
           </details>
           <details class="vi-faq-item">
             <summary>WorkIsland 和通知管理器或任务看板有什么区别？<span>+</span></summary>
@@ -437,6 +470,6 @@ Docs: https://workisland.yanglaishe.cn/llms.txt
 
     <script src="downloads.js?v=20261113" defer></script>
     <script src="agent-copy.js?v=20261022-recovery" defer></script>
-    <script src="script.js?v=20261022-recovery" defer></script>
+    <script src="script.js?v=20261202" defer></script>
   </body>
 </html>

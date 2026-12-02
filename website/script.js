@@ -79,89 +79,6 @@ if (demo) {
   demo.addEventListener("focusout", () => activateScene(activeScene));
 }
 
-const tourScenes = {
-  connect: {
-    index: "01 / 03",
-    title: "连接你已经在用的 Agent",
-    description: "打开 WorkIsland 后，它通过本地连接器读取真实的任务事件。没有连接成功，不会伪造一个“已完成”的状态给你看。",
-    image: "assets/demo/overview.png?v=20261022-recovery",
-    alt: "真实 WorkIsland 总览界面",
-    windowTitle: "连接到 Codex",
-    windowCopy: "识别本机的真实任务状态",
-    islandTitle: "已经准备好",
-    islandCopy: "连接器已在本机运行",
-    orb: "⌁",
-    badge: "✓"
-  },
-  flow: {
-    index: "02 / 03",
-    title: "离开终端，任务仍然可见",
-    description: "当多个任务并行推进，Island 只显示最相关的状态。你可以阅读、开会或继续下一件事，而不是轮流检查每一个终端。",
-    image: "assets/demo/overview.png?v=20261022-recovery",
-    alt: "真实 WorkIsland 多任务总览界面",
-    windowTitle: "3 个任务正在运行",
-    windowCopy: "release-check · launch-flow · settings-ui",
-    islandTitle: "后台工作仍在推进",
-    islandCopy: "Claude Code · 64%",
-    orb: "◉",
-    badge: "64%"
-  },
-  act: {
-    index: "03 / 03",
-    title: "遇到关键节点，再回来处理",
-    description: "需要审批、回答或检查结果时，WorkIsland 会带着准确的上下文出现。处理完后，一键回到原会话继续工作。",
-    image: "assets/demo/approval.png?v=20261022-recovery",
-    alt: "真实 WorkIsland 审批界面",
-    windowTitle: "等待你的确认",
-    windowCopy: "允许 Agent 更新 session-policy.cjs",
-    islandTitle: "Codex 请求确认",
-    islandCopy: "需要你决定下一步",
-    orb: "!",
-    badge: "处理"
-  }
-};
-
-function setTourScene(name) {
-  const scene = tourScenes[name] || tourScenes.connect;
-  const stage = document.querySelector("[data-tour-stage]");
-  if (stage) stage.dataset.tourStage = name;
-  const tourImage = document.querySelector("[data-tour-image]");
-  if (tourImage && tourImage.dataset.tourScene !== name) {
-    tourImage.dataset.tourScene = name;
-    tourImage.classList.add("vi-tour-image-swapping");
-    tourImage.src = scene.image;
-    tourImage.alt = scene.alt;
-    tourImage.addEventListener("load", () => {
-      tourImage.classList.remove("vi-tour-image-swapping");
-    }, { once: true });
-  }
-
-  const values = [
-    ["[data-tour-index]", scene.index],
-    ["[data-tour-title]", scene.title],
-    ["[data-tour-description]", scene.description],
-    ["[data-tour-window-title]", scene.windowTitle],
-    ["[data-tour-window-copy]", scene.windowCopy],
-    ["[data-tour-island-title]", scene.islandTitle],
-    ["[data-tour-island-copy]", scene.islandCopy],
-    ["[data-tour-orb]", scene.orb],
-    ["[data-tour-island-badge]", scene.badge]
-  ];
-  values.forEach(([selector, value]) => {
-    const element = document.querySelector(selector);
-    if (element) element.textContent = value;
-  });
-  document.querySelectorAll("[data-tour-tab]").forEach((button) => {
-    const isActive = button.dataset.tourTab === name;
-    button.classList.toggle("vi-tour-tab-active", isActive);
-    button.setAttribute("aria-selected", String(isActive));
-  });
-}
-
-document.querySelectorAll("[data-tour-tab]").forEach((button) => {
-  button.addEventListener("click", () => setTourScene(button.dataset.tourTab));
-});
-
 const revealObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -189,7 +106,6 @@ document.addEventListener("visibilitychange", () => {
 });
 
 activateScene("overview");
-setTourScene("connect");
 
 // 事件埋点：下载转化与 GitHub 外链点击。
 // 2026-10-30：Umami 已从页面移除（原统计主机不可用），此前 trackEvent 只调用 window.umami，

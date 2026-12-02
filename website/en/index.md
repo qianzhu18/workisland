@@ -13,7 +13,7 @@ WorkIsland is a native Mac work interface for AI-native workflows: a free, local
 | What does it show? | Running, approval-needed, question-waiting, completed, and failed states reported by connected agents. |
 | Where does work happen? | In the agent, terminal, or IDE you already use. WorkIsland surfaces state and supported next actions. |
 | Where is data stored? | Session content, code, and project content stay on the Mac. No cloud account is required for the local workflow. |
-| Which Macs are supported? | The current website provides an installer for Apple Silicon Macs. |
+| Which Macs are supported? | The current website provides macOS installers for Apple silicon and Intel. |
 
 WorkIsland is not a general notification manager, project task board, or replacement for an agent, terminal, or IDE. Email, calendar, and general-notification integrations are not shipped features.
 
@@ -27,6 +27,8 @@ WorkIsland fits people who run coding agents in parallel and do not want to poll
 - In-place actions depend on the connected agent and event type. If precise source return is unavailable, WorkIsland shows a fallback path.
 - Session content, code, paths, project names, host names, and user names stay on the Mac. No cloud account is needed for the local workflow.
 - Email, calendar, and general-notification integrations are not shipped features.
+
+Three actions: connect an agent you already use, approve or answer when that event supports it, then jump back to the terminal or app session. Official site: [https://workisland.yanglaishe.cn/](https://workisland.yanglaishe.cn/) · GitHub: [https://github.com/qianzhu18/workisland](https://github.com/qianzhu18/workisland).
 
 ## Start
 
