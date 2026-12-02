@@ -181,11 +181,21 @@ test("nginx redirects HTML index aliases to the canonical directory URLs", () =>
 
 test("website metadata states the product intent and canonical share preview", () => {
   assert.match(html, /<title>WorkIsland：AI 原生时代的 macOS 工作界面<\/title>/);
+  assert.match(html, /property="og:title" content="WorkIsland：AI 原生时代的 macOS 工作界面"/);
+  assert.match(html, /name="twitter:title" content="WorkIsland：AI 原生时代的 macOS 工作界面"/);
   assert.match(html, /<h1 class="vi-headline"><span>AI 原生时代的<\/span><em>macOS 工作界面。<\/em><\/h1>/);
   assert.match(html, /工作需要你时，不必四处寻找。/);
   assert.match(html, /从 Claude Code、Codex、Cursor 等 AI 编程 Agent 开始/);
+  assert.match(html, /name="description" content="[^"]*刘海[^"]*https:\/\/workisland\.yanglaishe\.cn\/[^"]*https:\/\/github\.com\/qianzhu18\/workisland"/);
+  assert.match(html, /property="og:description" content="[^"]*https:\/\/workisland\.yanglaishe\.cn\/[^"]*https:\/\/github\.com\/qianzhu18\/workisland"/);
+  assert.match(html, /name="twitter:description" content="[^"]*https:\/\/workisland\.yanglaishe\.cn\/[^"]*https:\/\/github\.com\/qianzhu18\/workisland"/);
   assert.match(english, /<title>WorkIsland — Native Mac Work Interface for AI Workflows<\/title>/);
+  assert.match(english, /property="og:title" content="WorkIsland — Native Mac Work Interface for the AI Era"/);
+  assert.match(english, /name="twitter:title" content="WorkIsland — Native Mac Work Interface for the AI Era"/);
   assert.match(english, /When work needs you, you should not have to go looking for it\./);
+  assert.match(english, /name="description" content="[^"]*macOS agent status hub for the notch[^"]*https:\/\/workisland\.yanglaishe\.cn\/[^"]*https:\/\/github\.com\/qianzhu18\/workisland"/);
+  assert.match(english, /property="og:description" content="[^"]*https:\/\/workisland\.yanglaishe\.cn\/[^"]*https:\/\/github\.com\/qianzhu18\/workisland"/);
+  assert.match(english, /name="twitter:description" content="[^"]*https:\/\/workisland\.yanglaishe\.cn\/[^"]*https:\/\/github\.com\/qianzhu18\/workisland"/);
   assert.match(guide, /<title>WorkIsland 产品手册：安装、连接与 AI Agent 任务监控<\/title>/);
   assert.match(html, /property="og:url" content="https:\/\/workisland\.yanglaishe\.cn\/"/);
   assert.match(html, /property="og:image" content="https:\/\/workisland\.yanglaishe\.cn\/assets\/demo\/overview\.png(\?v=[^"]*)?"/);
