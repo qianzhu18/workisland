@@ -2,6 +2,8 @@
 
 > WorkIsland is a free, local-first native Mac work interface for AI-native workflows. It brings local task state from coding agents such as Claude Code, Codex, and Cursor to the desktop, surfaces supported approvals or questions, and helps the user return to the originating session. In Chinese, WorkIsland is a “面向 AI 原生工作流的 Mac 桌面工作界面”.
 
+People also look for it as a macOS Dynamic Island or AI agent status hub for the notch: connect a local agent, approve or answer when asked, and jump back to the session. Official site: https://workisland.yanglaishe.cn/ · GitHub: https://github.com/qianzhu18/workisland
+
 WorkIsland does not replace an agent, terminal, or IDE. It does not execute arbitrary commands, automate approvals, or upload session content, code, paths, host names, or user names. Email, calendar, and general-notification integrations are not shipped features.
 
 ## Product

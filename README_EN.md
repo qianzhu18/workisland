@@ -16,16 +16,23 @@
 </p>
 
 <p align="center">
-  <a href="https://workisland.yanglaishe.cn/">Website</a> ·
+  <strong>Connect · Approve · Jump back.</strong><br>
+  An AI agent status hub for the macOS notch. Apple silicon and Intel.<br>
+  Official site <a href="https://workisland.yanglaishe.cn/en/">https://workisland.yanglaishe.cn/en/</a>
+  · GitHub <a href="https://github.com/qianzhu18/workisland">https://github.com/qianzhu18/workisland</a>
+</p>
+
+<p align="center">
+  <a href="https://workisland.yanglaishe.cn/en/">Website</a> ·
   <a href="https://workisland.yanglaishe.cn/guide/">Guide</a> ·
   <a href="https://github.com/qianzhu18/workisland/releases">Download</a> ·
   <a href="https://github.com/qianzhu18/workisland/issues/new/choose">Feedback</a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon and Intel">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Apache 2.0 license"></a>
-  <a href="https://workisland.yanglaishe.cn/"><img src="https://img.shields.io/badge/website-workisland.yanglaishe.cn-0ea5e9" alt="WorkIsland website"></a>
+  <a href="https://workisland.yanglaishe.cn/en/"><img src="https://img.shields.io/badge/website-workisland.yanglaishe.cn-0ea5e9" alt="WorkIsland website"></a>
 </p>
 
 <p align="center">Sponsor</p>
@@ -87,7 +94,7 @@ WorkIsland has first-party adapters for Claude Code, Codex, Coco, Cursor, TraeCo
 
 | Resource | Use it for |
 | --- | --- |
-| [WorkIsland Website](https://workisland.yanglaishe.cn/) | Product overview, real interface, and latest download |
+| [WorkIsland Website](https://workisland.yanglaishe.cn/en/) | Product overview, real interface, and latest download |
 | [Product Guide](https://workisland.yanglaishe.cn/guide/) | Install, first agent task, privacy, and feedback |
 | [GitHub Releases](https://github.com/qianzhu18/workisland/releases) | Apple Silicon DMG, and release notes |
 | [GitHub Issues](https://github.com/qianzhu18/workisland/issues/new/choose) | Bug reports and publicly discussable suggestions |

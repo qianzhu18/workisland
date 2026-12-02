@@ -555,3 +555,17 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
 .vi-agent-tools button { padding:0; border:0; background:transparent; font:inherit; cursor:pointer; }
 .vi-agent-tools a:hover, .vi-agent-tools button:hover { color:var(--v6-accent); }
 .vi-agent-tools [data-copy-status] { color:var(--v6-accent); }
+
+/* Brand film is atmosphere. The three shots below it are the real product steps. */
+.vi-tour-intro .vi-section-sub { max-width: 640px; }
+.vi-brand-film { position: relative; z-index: 1; max-width: 860px; margin: 48px auto 0; }
+.vi-brand-film-video { display: block; width: 100%; height: auto; aspect-ratio: 804 / 536; background: #0c0c0e; border: 1px solid rgba(255,255,255,.16); border-radius: 17px; box-shadow: 0 28px 70px rgba(0,0,0,.35); }
+.vi-brand-film figcaption { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; margin-top: 12px; color: var(--v6-muted); font-family: var(--font-mono); font-size: 12px; line-height: 1.55; }
+.vi-brand-film figcaption span { color: var(--vi-idle-bright); font-size: 10px; letter-spacing: .12em; }
+.vi-step-shots { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; max-width: 1060px; margin: 36px auto 0; padding: 0; list-style: none; }
+.vi-step-shots figure { margin: 0; }
+.vi-step-shots img { display: block; width: 100%; height: auto; aspect-ratio: 1.46 / 1; object-fit: cover; object-position: center top; border: 1px solid rgba(255,255,255,.13); border-radius: 14px; background: #0c0c0e; }
+.vi-step-shots figcaption { margin-top: 12px; color: var(--v6-muted); font-size: 13px; line-height: 1.65; }
+.vi-step-shots figcaption span { display: block; margin-bottom: 6px; color: var(--color-ink); font-family: var(--font-display); font-size: 10px; letter-spacing: .12em; }
+@media (max-width: 940px) { .vi-step-shots { grid-template-columns: 1fr; max-width: 560px; } }
+@media (max-width: 640px) { .vi-brand-film { margin-top: 32px; } .vi-brand-film-video { border-radius: 12px; } .vi-step-shots { gap: 22px; margin-top: 28px; } }

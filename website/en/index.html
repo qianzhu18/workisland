@@ -4,33 +4,35 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#151518">
-    <meta name="description" content="WorkIsland is a local-first native Mac work interface for AI workflows. Starting with Claude Code, Codex, Cursor, and other coding agents, it turns approvals, questions, completed work, and return-to-source into contextual, actionable interactions.">
+    <meta name="description" content="WorkIsland is a free, local-first macOS agent status hub for the notch. Connect Claude Code, Codex, or Cursor, approve when asked, and jump back to the session. Official site: https://workisland.yanglaishe.cn/ · GitHub: https://github.com/qianzhu18/workisland">
+    <meta name="keywords" content="WorkIsland, Claude Code macOS notch, macOS Dynamic Island agent, AI agent status hub, local-first, Apple Silicon, Intel">
     <link rel="canonical" href="https://workisland.yanglaishe.cn/en/">
     <link rel="alternate" type="text/markdown" href="https://workisland.yanglaishe.cn/en/index.md">
     <link rel="describedby" type="text/markdown" href="https://workisland.yanglaishe.cn/llms.txt">
     <link rel="alternate" hreflang="zh-CN" href="https://workisland.yanglaishe.cn/">
     <link rel="alternate" hreflang="en" href="https://workisland.yanglaishe.cn/en/">
     <link rel="alternate" hreflang="x-default" href="https://workisland.yanglaishe.cn/">
-    <meta property="og:title" content="WorkIsland — Native Mac Work Interface for the AI Era">
-    <meta property="og:description" content="When work needs you, you should not have to go looking for it.">
+    <meta property="og:title" content="WorkIsland — AI Agent Status Hub for the macOS Notch">
+    <meta property="og:description" content="A free, local-first Dynamic Island for Claude Code, Codex, and Cursor. Connect, approve, and jump back. Official site: https://workisland.yanglaishe.cn/ · GitHub: https://github.com/qianzhu18/workisland">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://workisland.yanglaishe.cn/en/">
     <meta property="og:site_name" content="WorkIsland">
     <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
     <meta property="og:image" content="https://workisland.yanglaishe.cn/assets/demo/overview.png?v=20261022-recovery">
     <meta property="og:image:width" content="1480">
     <meta property="og:image:height" content="1144">
     <meta property="og:image:alt" content="WorkIsland showing several coding-agent tasks in a real macOS interface">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="WorkIsland — Native Mac Work Interface for the AI Era">
-    <meta name="twitter:description" content="When work needs you, you should not have to go looking for it.">
+    <meta name="twitter:title" content="WorkIsland — AI Agent Status Hub for the macOS Notch">
+    <meta name="twitter:description" content="A free, local-first Dynamic Island for Claude Code, Codex, and Cursor. Connect, approve, and jump back. Official site: https://workisland.yanglaishe.cn/ · GitHub: https://github.com/qianzhu18/workisland">
     <meta name="twitter:image" content="https://workisland.yanglaishe.cn/assets/demo/overview.png?v=20261022-recovery">
     <meta name="twitter:image:alt" content="WorkIsland showing several coding-agent tasks in a real macOS interface">
-    <title>WorkIsland — Native Mac Work Interface for AI Workflows</title>
+    <title>WorkIsland — AI Agent Status Hub for the macOS Notch</title>
     <link rel="icon" href="../icon.png?v=20261022-recovery" type="image/png">
     <link rel="preconnect" href="https://api.github.com" crossorigin>
     <link rel="stylesheet" href="../tokens.css?v=20261022-recovery">
-    <link rel="stylesheet" href="en.css?v=20261113">
+    <link rel="stylesheet" href="en.css?v=20261202">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -48,7 +50,12 @@
             "name": "WorkIsland",
             "url": "https://workisland.yanglaishe.cn/",
             "image": "https://workisland.yanglaishe.cn/assets/demo/overview.png?v=20261022-recovery",
-            "description": "A local-first native Mac work interface for AI workflows, starting with Claude Code, Codex, Cursor, and other coding agents.",
+            "description": "A free, local-first macOS agent status hub for the notch. Connect Claude Code, Codex, or Cursor, approve when asked, and jump back to the session. Official site: https://workisland.yanglaishe.cn/ · GitHub: https://github.com/qianzhu18/workisland",
+            "featureList": [
+              "Connect a local coding agent such as Claude Code, Codex, or Cursor",
+              "Approve or answer supported agent requests in place",
+              "Jump back to the originating terminal or app session"
+            ],
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "macOS",
             "isAccessibleForFree": true,
@@ -56,10 +63,22 @@
             "sameAs": "https://github.com/qianzhu18/workisland"
           },
           {
+            "@type": "VideoObject",
+            "@id": "https://workisland.yanglaishe.cn/en/#brand-film",
+            "name": "WorkIsland paper-vinyl brand film",
+            "description": "A 24-second paper-vinyl brand film for tone. It is not a product screen recording of connect, approve, or jump-back.",
+            "thumbnailUrl": "https://workisland.yanglaishe.cn/assets/film/workisland-paper-vinyl.jpg",
+            "contentUrl": "https://workisland.yanglaishe.cn/assets/film/workisland-paper-vinyl.mp4",
+            "embedUrl": "https://workisland.yanglaishe.cn/en/#tour",
+            "uploadDate": "2026-12-02",
+            "duration": "PT24S",
+            "inLanguage": "en"
+          },
+          {
             "@type": "FAQPage",
             "@id": "https://workisland.yanglaishe.cn/en/#faq",
             "mainEntity": [
-              {"@type":"Question","name":"What is an AI-native work interface?","acceptedAnswer":{"@type":"Answer","text":"An AI-native work interface brings the state and next action of AI agent work into the person's desktop workflow. WorkIsland is a local-first native Mac work interface that shows task signals from connected coding agents, surfaces supported approvals or questions, and helps users return to the originating session. It works alongside the agent, terminal, and IDE."}},
+              {"@type":"Question","name":"What is an AI-native work interface?","acceptedAnswer":{"@type":"Answer","text":"An AI-native work interface brings the state and next action of AI agent work into the person's desktop workflow. WorkIsland is a local-first macOS agent status hub for the notch. It shows task signals from connected coding agents such as Claude Code, surfaces supported approvals or questions, and helps users jump back to the originating session. It works alongside the agent, terminal, and IDE."}},
               {"@type":"Question","name":"Is WorkIsland a notification manager or another task dashboard?","acceptedAnswer":{"@type":"Answer","text":"No. WorkIsland is a native Mac work interface for AI workflows. It connects to coding agents already in use and makes local task states, context, and supported next actions visible. The public release starts with coding agents; email, calendar, and general notifications are not shipped features."}},
               {"@type":"Question","name":"Does WorkIsland replace Claude Code, Codex, or my terminal?","acceptedAnswer":{"@type":"Answer","text":"No. WorkIsland works alongside the agents and terminal or IDE you already use. It helps you notice relevant task state and return to the originating session when work needs you."}},
               {"@type":"Question","name":"Which AI coding agents does WorkIsland support?","acceptedAnswer":{"@type":"Answer","text":"WorkIsland supports Claude Code, Codex, Cursor, and other coding agents. Available states and actions depend on the connected agent and event type; consult the product guide for current integration details."}},
@@ -98,14 +117,14 @@
         <div>
           <p class="en-eyebrow">AI-NATIVE WORK INTERFACE · MACOS</p>
           <h1>A native Mac work interface.<br><em>Built for the AI era.</em></h1>
-          <p class="en-lead"><strong>When work needs you, you should not have to go looking for it.</strong> WorkIsland is a native macOS app that gathers coding-agent task states, approvals, and reminders on a small island at the top of your screen — visible at a glance, one click back to the session. Starting with Claude Code, Codex, and Cursor.</p>
-          <div class="en-actions" id="download-options"><a class="en-button en-button-primary" href="https://github.com/qianzhu18/workisland/releases/latest" data-download-link data-download-arch="arm64">Download for Apple silicon</a><a class="en-button en-button-secondary" href="https://github.com/qianzhu18/workisland/releases/latest" data-download-link data-download-arch="x64">Download for Intel</a><a class="en-button en-button-secondary" href="#workflow">See how it works <span aria-hidden="true">↓</span></a></div>
+          <p class="en-lead"><strong>When work needs you, you should not have to go looking for it.</strong> WorkIsland is a local-first macOS agent status hub: Claude Code, Codex, and Cursor stay on a small island at the notch. Connect the agent you already run, approve when it asks, and jump back to the session.</p>
+          <div class="en-actions" id="download-options"><a class="en-button en-button-primary" href="https://github.com/qianzhu18/workisland/releases/latest" data-download-link data-download-arch="arm64">Download for Apple silicon</a><a class="en-button en-button-secondary" href="https://github.com/qianzhu18/workisland/releases/latest" data-download-link data-download-arch="x64">Download for Intel</a><a class="en-button en-button-secondary" href="#tour">See how it works <span aria-hidden="true">↓</span></a></div>
           <p class="en-download-count" data-download-count><strong data-download-count-value>99</strong> downloads so far</p>
           <p class="en-note">macOS · local-first · free and open source</p>
           <div class="en-agent-tools" aria-label="Agent-readable product information"><a href="../skill.md">Agent brief</a><button type="button" data-copy-for-ai data-copy-source="workisland-ai-brief" data-copy-label="Copy product brief for AI" data-copy-done="Copied" data-copy-success="Copied a clean product brief." data-copy-failure="Copy failed. Open the brief and copy it manually.">Copy product brief for AI</button><span data-copy-status aria-live="polite"></span></div>
         </div>
         <figure class="en-product-shot">
-          <img src="../assets/demo/overview.png?v=20261022-recovery" fetchpriority="high" width="1480" height="1144" alt="WorkIsland showing three coding-agent tasks running in a real macOS interface">
+          <img src="../assets/demo/overview.png?v=20261022-recovery" fetchpriority="high" width="1480" height="1144" alt="WorkIsland on the macOS notch, showing Claude Code tasks in a real interface">
           <figcaption>Real WorkIsland interface. Demo data has been redacted.</figcaption>
         </figure>
       </section>
@@ -123,6 +142,38 @@ Start: install WorkIsland from the official release, connect the agent already i
 
 Docs: https://workisland.yanglaishe.cn/llms.txt
       </template>
+
+      <section class="en-section en-film" id="tour" aria-labelledby="en-tour-title">
+        <p class="en-eyebrow">BRAND FILM · NOT A SCREEN RECORDING</p>
+        <h2 id="en-tour-title">See the tone.<br>Then the three steps.</h2>
+        <p>This 24-second paper-vinyl film is a brand piece. It is not a product walkthrough. Connect, approve, and jump back are the screenshots below.</p>
+        <figure class="en-brand-film">
+          <video controls playsinline preload="metadata" poster="../assets/film/workisland-paper-vinyl.jpg?v=20261202" width="804" height="536" aria-label="WorkIsland paper-vinyl brand film, not a product screen recording">
+            <source src="../assets/film/workisland-paper-vinyl.mp4?v=20261202" type="video/mp4">
+          </video>
+          <figcaption><span>Brand film · 24s</span>Paper-vinyl atmosphere. Not a recording of connect, approve, or jump-back.</figcaption>
+        </figure>
+        <ol class="en-step-shots">
+          <li>
+            <figure>
+              <img src="../assets/demo/overview.png?v=20261022-recovery" alt="Connected Claude Code tasks shown on the WorkIsland island" width="1480" height="1144" loading="lazy">
+              <figcaption><span>01 · Connect</span>Connected Claude Code tasks show up on the island. Nothing appears until a real local signal does.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="../assets/demo/approval.png?v=20261022-recovery" alt="WorkIsland approval card with deny, allow once, and always allow" width="1480" height="1144" loading="lazy">
+              <figcaption><span>02 · Approve</span>When a write needs you, deny, allow once, and always allow sit on the same card.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="../assets/demo/jump.png?v=20261022-recovery" alt="Finished WorkIsland tasks marked with a Ghostty return target" width="1480" height="1144" loading="lazy">
+              <figcaption><span>03 · Jump back</span>Finished tasks keep a Ghostty return mark, so one click goes back to that session.</figcaption>
+            </figure>
+          </li>
+        </ol>
+      </section>
 
       <section class="en-proof" aria-label="Supported coding agents">
         <p>WORKS WITH THE AGENTS YOU ALREADY RUN</p>
@@ -162,7 +213,7 @@ Docs: https://workisland.yanglaishe.cn/llms.txt
       <section class="en-section en-faq" id="faq">
         <p class="en-eyebrow">FAQ</p><h2>Before you install</h2>
         <details open><summary>Is WorkIsland a notification manager or another task dashboard?</summary><p>No. WorkIsland is a native Mac work interface for AI workflows: it makes work that needs you visible with the context and next action. The public release starts with coding agents; email, calendar, and general notifications are not advertised as shipped features.</p></details>
-        <details><summary>What is an AI-native work interface?</summary><p>An AI-native work interface brings agent task state and the next action into the person's desktop workflow. WorkIsland shows local signals from connected coding agents, surfaces supported approvals or questions, and helps you return to the originating session. It works alongside your agent, terminal, and IDE.</p></details>
+        <details><summary>What is an AI-native work interface?</summary><p>An AI-native work interface brings agent task state and the next action into the person's desktop workflow. WorkIsland is a local-first macOS agent status hub for the notch. It shows local signals from connected coding agents such as Claude Code, surfaces supported approvals or questions, and helps you jump back to the originating session. It works alongside your agent, terminal, and IDE.</p></details>
         <details><summary>Does WorkIsland replace Claude Code, Codex, or my terminal?</summary><p>No. It works alongside the tools you already run and helps you return to the originating session when work requires you.</p></details>
         <details><summary>Which AI coding agents does WorkIsland support?</summary><p>WorkIsland supports Claude Code, Codex, Cursor, and other coding agents. Available states and actions depend on the connected agent and event type; see the <a href="../guide/">product guide</a> for current integration details.</p></details>
         <details><summary>Does WorkIsland upload my code or session content?</summary><p>No. Session content, code, paths, project names, host names, and user names stay on your Mac. No cloud account is required for the local workflow. Website analytics are described in the <a href="../guide/#privacy">privacy notes</a>.</p></details>

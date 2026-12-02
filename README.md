@@ -16,6 +16,13 @@
 </p>
 
 <p align="center">
+  <strong>连接 · 审批 · 跳回。</strong><br>
+  macOS 刘海旁的 AI Agent 状态岛，Apple Silicon 与 Intel。<br>
+  官网 <a href="https://workisland.yanglaishe.cn/">https://workisland.yanglaishe.cn/</a>
+  · 源码 <a href="https://github.com/qianzhu18/workisland">https://github.com/qianzhu18/workisland</a>
+</p>
+
+<p align="center">
   <a href="https://workisland.yanglaishe.cn/">官网</a> ·
   <a href="https://workisland.yanglaishe.cn/guide/">产品手册</a> ·
   <a href="https://workisland.yanglaishe.cn/changelog/">更新日志</a> ·
@@ -24,7 +31,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon">
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-000000?logo=apple&logoColor=white" alt="macOS Apple Silicon and Intel">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Apache 2.0 许可证"></a>
   <a href="https://workisland.yanglaishe.cn/"><img src="https://img.shields.io/badge/website-workisland.yanglaishe.cn-0ea5e9" alt="WorkIsland 官网"></a>
 </p>

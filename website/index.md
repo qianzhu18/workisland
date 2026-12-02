@@ -13,7 +13,7 @@ WorkIsland 是面向 AI 原生工作流的 Mac 桌面工作界面：一款免费
 | 它显示什么？ | 已连接 Agent 实际上报的运行、待审批、待回答、完成与失败状态。 |
 | 它如何处理工作？ | 支持时可在 WorkIsland 处理事件，并跳回来源终端或应用；能力取决于 Agent 和事件类型。 |
 | 数据放在哪里？ | 会话内容、代码和项目内容留在本机；本地工作流不需要云端账户。 |
-| 它适合什么系统？ | 当前官网提供 Apple Silicon Mac（M 系列芯片）安装包。 |
+| 它适合什么系统？ | 当前官网提供 Apple 芯片和 Intel 芯片的 macOS 安装包。 |
 
 这不是通用通知管理器、项目任务看板，也不是 Agent、终端或 IDE 的替代品。邮件、日历和通用通知不是当前已交付功能。
 
@@ -27,6 +27,8 @@ WorkIsland 是面向 AI 原生工作流的 Mac 桌面工作界面：一款免费
 - 是否可就地处理审批或问题，取决于具体 Agent 与事件类型；不能精确回源时会给出后备路径。
 - 会话内容、代码、路径、项目名、主机名和用户名留在本机；本地工作流不需要云端账户。
 - 邮件、日历和通用通知不是当前已交付功能。
+
+三步就这些：连接你已经在用的 Agent，在支持的事件上审批或回答，再跳回原来的终端或应用会话。官网 [https://workisland.yanglaishe.cn/](https://workisland.yanglaishe.cn/) · 源码 [https://github.com/qianzhu18/workisland](https://github.com/qianzhu18/workisland)。
 
 ## 开始
 
