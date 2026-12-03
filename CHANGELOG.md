@@ -12,6 +12,9 @@
 
 ## [Unreleased]
 
+- 修复个人桌面智能体无法接入：DeepSeek Harness 桌面版的 `desktop` profile 由应用独占，系统 `pnpm add` 写不进去。现在改为在应用完全退出后，用 DeepSeek Harness.app 自带的 `dsh plugin` 安装 bridge，并把回源指到桌面客户端。应用仍在运行时会提示先完全退出，不再假装已经连上。
+- 新增 Grok Bot 连接。它没有本机生命周期 Hook，连接后只观察本机名册里的活动时间、待回复标记和本地工具是否在执行，用来显示工作、待处理和完成，并可回到 Grok Bot。不读取对话内容；关掉客户端不会把仍在云端运行的任务标成完成。审批仍在 Grok Bot 里处理。
+
 - 设置窗口不再因外部程序重复启动 WorkIsland 而自动弹到前台：此前 ChatGPT/Codex 桌面版反复误拉起 WorkIsland 时，每次都会打断当前操作弹出设置页；现在仅在命令行显式传入 `--open-settings` 时才弹出。
 - 修复 ChatGPT/Codex 桌面版反复拉起 WorkIsland 导致设置窗口不断弹到前台的问题：注册给 Codex 的 MCP 命令改为自带环境变量的启动脚本，即使客户端丢失 `ELECTRON_RUN_AS_NODE` 也不会再启动完整 GUI 实例（此前每次都会触发灵动岛设置窗口弹出）。
 - 修复设置窗口加载失败后显示英文界面的问题（一次 import 路径错误导致整个设置页脚本没有执行），并新增静态检查防止再次出现无法解析的渲染层 import。

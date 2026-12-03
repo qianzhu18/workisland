@@ -52,7 +52,7 @@ const CORE_AGENT_DESCRIPTORS = Object.freeze([
   descriptor("aiden", "Aiden", "#626EE3", "Aiden Hook，支持会话、工具和审批状态。", {
     completion: "native", approval: "bridge", question: "observe", jump: "workspace"
   }),
-  descriptor("dsh", "DeepSeek Harness", "#4D6BFE", "自动识别正在运行的 DSH_HOME 与 profile，安装生命周期插件；重启 DSH 后支持会话状态、任务消息、运行活动和完成提醒。", {
+  descriptor("dsh", "DeepSeek Harness", "#4D6BFE", "自动识别正在运行的 DSH_HOME 与 profile，安装生命周期插件。桌面版 DeepSeek Harness 使用应用自带的 dsh 写入保留的 desktop profile，需要先完全退出应用；重启后支持会话状态、任务消息、运行活动和完成提醒。", {
     completion: "native", approval: "bridge", question: "observe", jump: "app"
   }),
   descriptor("traex", "TRAE CLI", "#626EE3", "TRAE CLI Hook，支持会话、工具和 Island 审批；不监控 Trae 桌面端会话。", {
@@ -61,8 +61,11 @@ const CORE_AGENT_DESCRIPTORS = Object.freeze([
   descriptor("kiro", "Kiro（IDE / CLI）", "#9046FF", "Kiro IDE 1.x / CLI V3 生命周期 Hook，支持状态、工具活动和完成提醒；CLI 经典引擎使用独立 workisland-status Agent，原生审批仍在 Kiro 中处理。", {
     completion: "native", approval: "nativeOnly", question: "nativeOnly", jump: "app"
   }),
-  descriptor("grok-build", "Grok Build", "#D5D8DF", "Grok Build CLI 原生生命周期 Hook，支持状态、工具活动、完成/失败/取消及原生审批等待提示；审批仍在终端确认。此项不代表云端 Grok Bot 接入。", {
+  descriptor("grok-build", "Grok Build", "#D5D8DF", "Grok Build CLI 原生生命周期 Hook，支持状态、工具活动、完成/失败/取消及原生审批等待提示；审批仍在终端确认。桌面 Grok Bot 使用单独的连接器。", {
     completion: "native", approval: "observe", question: "nativeOnly", jump: "app"
+  }),
+  descriptor("grok-bot", "Grok Bot", "#D5D8DF", "观察本机 Grok Bot 名册中的活动时间与待回复标记，显示工作、待处理和完成，并可回到 Grok Bot。不读取对话内容；客户端关闭不代表云端任务结束。审批仍在 Grok Bot 中处理。", {
+    completion: "native", approval: "observe", question: "none", jump: "app"
   }),
   descriptor("alma", "Alma", "#6C5CE7", "Alma 文件型生命周期 Hook，写入 ~/.config/alma/hooks.json。支持会话、用户消息、工具活动和本轮完成，点击回到 Alma。连接后收到真实事件才算已验证；工具审批接管到灵动岛，也可切换为完全信任或留在 Alma。", {
     completion: "native", approval: "bridge", question: "none", jump: "app", approvalConfigurable: true

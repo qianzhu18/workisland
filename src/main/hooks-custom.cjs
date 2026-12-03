@@ -14,6 +14,13 @@ const { getSocketPath } = require("./bridge-protocol.cjs");
 const { shellQuote, buildDevHooksCliCommand, wrapWithInstallCheck } = require("./hook-shared.cjs");
 const { discoverRunningDshProfiles, isDesktopDshProcess } = require("./dsh-profile-discovery.cjs");
 const { needsBridgeReinstall, isDshVerificationCurrent, buildDshBridgeConfig, DSH_BRIDGE_PACKAGE } = require("../shared/dsh-auto-connect.cjs");
+const {
+  DESKTOP_QUIT_MESSAGE,
+  bundledDshLauncherCandidates,
+  bundledDshLauncherFromExecutable,
+  desktopInstallAction,
+  isElectronDesktopProfile
+} = require("./dsh-desktop.cjs");
 const { createSerializedJsonUpdater } = require("./serialized-json-updater.cjs");
 const execFileAsync = promisify(execFile);
 
@@ -247,10 +254,39 @@ class DeepSeekHarnessHookManager {
       throw new Error("未检测到已初始化的 DeepSeek Harness profile；启动一次 DSH 后 WorkIsland 会自动连接");
     }
     let changed = false;
+    const waitingForQuit = [];
     for (const target of targets) {
       const profilePath = path.join(target.profileDir, "package.json");
       let profile = await this.readProfile(target.profileDir);
       if (!profile) throw new Error(`DeepSeek Harness ${target.name} profile 读取失败`);
+      const desktopAction = desktopInstallAction({
+        profileName: target.name,
+        electronRunning: isElectronDesktopProfile(target),
+        launcherPath: this.resolveDesktopLauncher(target)
+      });
+      if (desktopAction === "wait") {
+        waitingForQuit.push(target.name);
+        continue;
+      }
+      if (desktopAction === "bundled-dsh") {
+        const launcher = this.resolveDesktopLauncher(target);
+        try {
+          await execFileAsync(launcher, ["plugin", "--profile", "desktop", "add", `file:${bundlePath}`], {
+            cwd: target.profileDir,
+            encoding: "utf8",
+            timeout: 300000,
+            maxBuffer: 1024 * 1024
+          });
+        } catch (error) {
+          throw new Error(`DeepSeek Harness desktop profile 安装失败：${error?.stderr || error?.message || "未知错误"}`);
+        }
+        changed = true;
+        profile = await this.readProfile(target.profileDir);
+        const bundlePresent = Array.isArray(profile?.dsh?.profile?.bundles)
+          && profile.dsh.profile.bundles.includes(DSH_BRIDGE_PACKAGE);
+        if (profile && !bundlePresent) await this.updateProfileBundle(profilePath, true);
+        continue;
+      }
       const dependencySpec = profile.dependencies?.[DSH_BRIDGE_PACKAGE];
       const targetNodeModules = path.join(target.profileDir, "node_modules", ...DSH_BRIDGE_PACKAGE.split("/"), "package.json");
       const nodeModulesPresent = fs.existsSync(targetNodeModules);
@@ -278,6 +314,9 @@ class DeepSeekHarnessHookManager {
         changed = true;
       }
     }
+    if (waitingForQuit.length > 0 && targets.every((target) => waitingForQuit.includes(target.name))) {
+      throw new Error(DESKTOP_QUIT_MESSAGE);
+    }
     await promises.mkdir(path.dirname(this.configPath), { recursive: true });
     const running = targets.some((target) => target.pid);
     const nextConfig = buildDshBridgeConfig({
@@ -289,14 +328,44 @@ class DeepSeekHarnessHookManager {
     });
     await promises.writeFile(this.configPath, JSON.stringify(nextConfig, null, 2) + "\n", "utf8");
   }
+  resolveDesktopLauncher(target) {
+    const homeDir = os.homedir();
+    const candidates = [
+      bundledDshLauncherFromExecutable(target?.appPath || ""),
+      ...bundledDshLauncherCandidates(homeDir)
+    ].filter(Boolean);
+    return candidates.find((candidate) => fs.existsSync(candidate)) || "";
+  }
   async uninstall(options = {}) {
     const config = await this.readConfig();
     const configured = Array.isArray(config?.profiles) ? config.profiles : [];
+    const active = await this.discoverActiveProfiles().catch(() => []);
+    const electronRunning = active.some((profile) => isElectronDesktopProfile(profile));
     const profileDirs = new Set([...configured.map((item) => item.profileDir), this.defaultProfileDir].filter(Boolean));
+    if (electronRunning && [...profileDirs].some((profileDir) => path.basename(profileDir) === "desktop" && fs.existsSync(path.join(profileDir, "package.json")))) {
+      throw new Error(DESKTOP_QUIT_MESSAGE);
+    }
     for (const profileDir of profileDirs) {
       const profilePath = path.join(profileDir, "package.json");
       if (!fs.existsSync(profilePath)) continue;
-      await runProfilePnpm(profileDir, ["remove", DSH_BRIDGE_PACKAGE]).catch(() => {});
+      const reservedDesktop = path.basename(profileDir) === "desktop";
+      const launcher = reservedDesktop ? this.resolveDesktopLauncher(active.find((profile) => profile.profileDir === profileDir)) : "";
+      const action = desktopInstallAction({
+        profileName: reservedDesktop ? "desktop" : path.basename(profileDir),
+        electronRunning: reservedDesktop && electronRunning,
+        launcherPath: launcher
+      });
+      if (action === "wait") throw new Error(DESKTOP_QUIT_MESSAGE);
+      if (action === "bundled-dsh") {
+        await execFileAsync(launcher, ["plugin", "--profile", "desktop", "remove", DSH_BRIDGE_PACKAGE], {
+          cwd: profileDir,
+          encoding: "utf8",
+          timeout: 300000,
+          maxBuffer: 1024 * 1024
+        }).catch(() => {});
+      } else {
+        await runProfilePnpm(profileDir, ["remove", DSH_BRIDGE_PACKAGE]).catch(() => {});
+      }
       await this.updateProfileBundle(profilePath, false).catch(() => {});
     }
     if (!options.preserveVerification) {
@@ -346,7 +415,10 @@ class DeepSeekHarnessHookManager {
       const restartRequired = Boolean(config?.restartRequired);
       const verified = installed && isDshVerificationCurrent({ lastVerifiedAt: config?.lastVerifiedAt, restartRequired });
       const profileNames = targets.map((item) => item.name).join("、");
-      const issues = installed
+      const desktopWaiting = targets.some((target) => isElectronDesktopProfile(target) && missing.includes(target.name));
+      const issues = desktopWaiting
+        ? [DESKTOP_QUIT_MESSAGE]
+        : installed
         ? restartRequired
           ? [`已写入 ${profileNames} profile；重启 DeepSeek Harness 后开始推送事件`]
           : verified ? [] : [`已写入 ${profileNames} profile；发送一条消息后自动完成验证`]

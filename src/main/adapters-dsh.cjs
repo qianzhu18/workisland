@@ -12,7 +12,9 @@ class DeepSeekHarnessAdapter {
     const now = Date.now();
     if (!sessionId) return ctx.sendResponse(clientId, ACK);
     const tool = "dsh";
-    if (typeof payload.dsh_url === "string" && payload.dsh_url.startsWith("http://127.0.0.1:")) {
+    if (payload.dsh_surface === "desktop") {
+      ctx.updateJumpTarget(sessionId, tool, { terminal_app: "DeepSeek Harness" });
+    } else if (typeof payload.dsh_url === "string" && payload.dsh_url.startsWith("http://127.0.0.1:")) {
       ctx.updateJumpTarget(sessionId, tool, { terminal_app: "dsh", url: payload.dsh_url });
     }
     if (payload.hook_event_name === "SessionStart") {

@@ -22,13 +22,25 @@ function deploymentUrl(current) {
   return `http://127.0.0.1:${port}/`;
 }
 
+export function isDesktopDshRuntime({ profiles, cwd, env, argv } = {}) {
+  if (env?.DSH_PROFILE === "desktop") return true;
+  if (Array.isArray(argv) && argv.some((arg) => typeof arg === "string" && arg.includes("DeepSeek Harness.app"))) return true;
+  if (typeof cwd === "string" && /(?:^|[\\/])profiles[\\/]desktop$/.test(cwd)) return true;
+  return Array.isArray(profiles) && profiles.length > 0 && profiles.every((item) => item?.name === "desktop");
+}
+
+function runtimeFields(current, env = process.env, cwd = process.cwd(), argv = process.argv) {
+  if (isDesktopDshRuntime({ profiles: current?.profiles, cwd, env, argv })) return { dsh_surface: "desktop" };
+  return { dsh_url: deploymentUrl(current), dsh_surface: "cli" };
+}
+
 function emit(event, agent, extra = {}) {
   const current = config();
   if (!current?.command || !agent?.id) return;
   const payload = JSON.stringify({
     session_id: String(agent.id),
     cwd: agent.session?.header?.cwd,
-    dsh_url: deploymentUrl(current),
+    ...runtimeFields(current),
     ...extra,
     hook_event_name: event
   });
@@ -53,7 +65,7 @@ function requestApproval(req) {
     const payload = JSON.stringify({
       session_id: String(req.agent.id),
       cwd: req.agent.session?.header?.cwd,
-      dsh_url: deploymentUrl(current),
+      ...runtimeFields(current),
       hook_event_name: "PermissionRequest",
       tool_name: req.toolName,
       call_id: req.callId,

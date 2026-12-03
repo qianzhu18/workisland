@@ -29,6 +29,7 @@ const EXPECTED_AGENT_ICONS = Object.freeze({
   traex: "trae.svg",
   kiro: "kiro.svg",
   "grok-build": "grok.png",
+  "grok-bot": "grok.png",
   alma: "alma.png",
   "plugin:omp": "pi.svg",
   "plugin:pi": "pi.svg"

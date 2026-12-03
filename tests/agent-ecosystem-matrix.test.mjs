@@ -47,6 +47,7 @@ for (const [agentId, adapter] of Object.entries({
   dsh: require("../src/main/adapters-dsh.cjs").DeepSeekHarnessAdapter,
   kiro: require("../src/main/adapters-kiro.cjs").KiroAdapter,
   "grok-build": require("../src/main/adapters-grok-build.cjs").GrokBuildAdapter,
+  "grok-bot": require("../src/main/adapters-grok-bot.cjs").GrokBotAdapter,
   alma: require("../src/main/adapters-alma.cjs").AlmaAdapter,
   traex: require("../src/main/adapters-extended.cjs").TraexCliAdapter
 })) adapterRegistry.set(agentId, new adapter());
@@ -57,6 +58,7 @@ Module._load = originalLoad;
 const scenarios = {
   kiro: { hook_event_name: "UserPromptSubmit", prompt: "matrix test" },
   "grok-build": { hook_event_name: "UserPromptSubmit", prompt: "matrix test" },
+  "grok-bot": { hook_event_name: "UserPromptSubmit", prompt: "matrix test" },
   alma: { hook: "chat.message.willSend", input: { content: "matrix test" } },
   claude: { hook_event_name: "UserPromptSubmit", prompt: "matrix test" },
   codex: { hook_event_name: "UserPromptSubmit", prompt: "matrix test", transcript_path: "/tmp/missing-transcript" },

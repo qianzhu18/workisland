@@ -5,6 +5,9 @@ const ISLAND_PANEL_MAX_HEIGHT_DEFAULT_PX = 540;
 const DEFAULT_HOOK_TOGGLES = {
   kiro: false,
   "grok-build": false,
+  // Grok Bot has no local hook. Connecting opts in to the roster observer,
+  // which reports activity without reading conversation text.
+  "grok-bot": false,
   // Alma's file hooks are opt-in until a real lifecycle event verifies them.
   alma: false,
   claude: true,

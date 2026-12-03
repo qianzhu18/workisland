@@ -23,6 +23,7 @@ function getPluginLabelMap() {
 const AGENT_TOOL_LABELS = {
   kiro: "Kiro",
   "grok-build": "Grok Build",
+  "grok-bot": "Grok Bot",
   alma: "Alma",
   claude: "Claude Code",
   codex: "Codex",

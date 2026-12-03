@@ -23,8 +23,10 @@ node scripts/smoke-grok-build-hooks.mjs
 FLUX_GROK_BINARY=/absolute/path/to/grok node scripts/smoke-grok-build-native.mjs
 ```
 
-## Grok Bot 暂不接入
+## Grok Bot
 
-Grok Bot 的任务在云电脑中持续执行，关闭本机客户端不代表任务完成。当前公开的 Inference Hooks 是企业模型请求审计；Action Recording / OpenTelemetry 也需要管理员与服务端采集配置，不能直接当作普通账号的本机任务 Hook。此轮不新增一个只能检测到客户端、却伪称知道工作状态的 Bot 连接器。未来若有可用的会话生命周期接口，再单独适配。
+Grok Bot 桌面客户端和 Grok Build CLI 不是同一个连接器。Bot 的任务在云电脑里执行，本机没有可以安装的生命周期 Hook；企业 Inference Hooks 也不是普通账号能打开的本机接口。
+
+设置里的 **Grok Bot** 因此只观察客户端已经写在本机的名册：Bot 名称、最近活动时间和是否在等你回复，再加上本机执行守护进程的进行中计数。这些信号用来显示工作、待处理和完成，并回到 Grok Bot。WorkIsland 不打开 transcript 副本，不读取对话正文。客户端关掉之后，名册不再更新，已有卡片保持原状态，不会被当成任务完成。审批仍然在 Grok Bot 里处理。
 
 参考：[官方 Build Hook 手册](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md)、[官方开源仓库](https://github.com/xai-org/grok-build)、[Bot 概述](https://docs.x.ai/grok-bot/overview)、[Bot Inference Hooks](https://docs.x.ai/grok-bot/inference-hooks)。

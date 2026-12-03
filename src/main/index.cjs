@@ -590,13 +590,22 @@ const TOOL_JUMP_HANDLERS = {
   },
   dsh: {
     toolName: "dsh",
-    defaultApp: "dsh",
+    defaultApp: "DeepSeek Harness",
     jump: async (target) => {
+      if (target?.app === "DeepSeek Harness" || !target?.url) {
+        await focusAgentClientByTool("dsh");
+        return;
+      }
       const url = typeof target?.url === "string" && target.url.startsWith("http://127.0.0.1:")
         ? target.url
         : "http://127.0.0.1:3080/";
       await electron.shell.openExternal(url);
     }
+  },
+  "grok-bot": {
+    toolName: "grok-bot",
+    defaultApp: "Grok Bot",
+    jump: async () => focusAgentClientByTool("grok-bot")
   },
   // 桌面客户端类 Agent：跳转 = 激活客户端（未运行则拉起）。
   // 之前缺 zcode 条目 → 搜索/会话卡跳转静默失败（jumpToSession 查表无 handler 直接返回）。

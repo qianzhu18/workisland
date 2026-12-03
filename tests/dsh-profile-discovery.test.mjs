@@ -66,7 +66,8 @@ test("discovers the Electron desktop client main process as the desktop profile"
     pid: 22001,
     name: "desktop",
     homeDir: "/Users/bao/.dsh",
-    profileDir: "/Users/bao/.dsh/profiles/desktop"
+    profileDir: "/Users/bao/.dsh/profiles/desktop",
+    appPath: "/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness"
   }]);
 });
 

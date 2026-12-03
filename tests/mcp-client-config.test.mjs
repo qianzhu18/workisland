@@ -17,6 +17,9 @@ function harness(initialConfig = "") {
   if (initialConfig !== null) fs.writeFileSync(configPath, initialConfig, "utf8");
   const manager = new CodexMcpConfigManager({
     homeDir,
+    // The cases below describe the macOS launcher. Windows CI must not pick
+    // that up from process.platform; the win32 case sets platform itself.
+    platform: "darwin",
     command: "/Applications/WorkIsland.app/Contents/MacOS/WorkIsland",
     serverPath: "/Applications/WorkIsland.app/Contents/Resources/app.asar/src/island/workisland-mcp/index.mjs",
     now: () => 1_800_000_000_000,
@@ -45,7 +48,10 @@ test("connect preserves unrelated Codex settings and creates a recoverable backu
   const launcher = fs.readFileSync(launcherPath, "utf8");
   assert.match(launcher, /export ELECTRON_RUN_AS_NODE=1/);
   assert.match(launcher, /exec '\/Applications\/WorkIsland\.app[^']*' '\/Applications\/WorkIsland\.app[^']*'/);
-  assert.equal(fs.statSync(launcherPath).mode & 0o111, 0o111, "launcher must be executable");
+  // Windows stat does not report Unix execute bits, even after chmod 0o755.
+  if (process.platform !== "win32") {
+    assert.equal(fs.statSync(launcherPath).mode & 0o111, 0o111, "launcher must be executable");
+  }
   assert.equal(fs.readFileSync(result.backupPath, "utf8"), original);
   assert.equal(result.configured, true);
   assert.equal(manager.status([]).connectionState, "configured");
