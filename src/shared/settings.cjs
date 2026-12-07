@@ -188,6 +188,7 @@ const DEFAULT_SETTINGS = {
   toolbarModuleSides: {},
   toolbarModuleSlots: {},
   showUsageQuota: true,
+  antigravityQuotaEnabled: false,
   usageDisplayValue: "used",
   disableClaudeTerminalTitle: true,
   expandOnSessionComplete: true,

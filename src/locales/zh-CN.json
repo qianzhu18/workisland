@@ -383,6 +383,8 @@
   "settings.general.display.quota.description": "在面板顶部展示本地可读取的额度数据。",
   "settings.general.display.quota.label": "显示额度",
   "settings.general.display.quota.title": "显示额度信息",
+  "settings.general.display.antigravityQuota.title": "Antigravity Gemini 额度",
+  "settings.general.display.antigravityQuota.description": "开启后每五分钟查询已登录的 Antigravity CLI 账号，需 agy 1.5.22 或更新版本；与 Gemini 网页额度不同。",
   "settings.general.display.saved": "已保存的显示器",
   "settings.general.display.sectionTitle": "显示",
   "settings.general.display.selectionHint": "{display}。外接屏插入后点击“刷新”即可选择。",
