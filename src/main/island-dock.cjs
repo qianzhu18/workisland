@@ -31,6 +31,8 @@ const DOCK = Object.freeze({
   DRAG_MAX_MS: 15e3    // mouseup 丢失时的安全上限
 });
 
+const { floatingWindowBounds, resolveIslandPresentation } = require("../shared/island-surface.mjs");
+
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 /**
@@ -225,7 +227,7 @@ function createDockableIslandWindow(BaseIslandWindow, deps) {
      */
     setPlacement(placement, dock) {
       if (this.win.isDestroyed()) return;
-      const next = placement === "docked" ? "docked" : "notch";
+      const next = placement === "docked" ? "docked" : placement === "floating" ? "floating" : "notch";
       const changed = this._placement !== next;
       this._placement = next;
       if (next === "docked") {
@@ -240,6 +242,19 @@ function createDockableIslandWindow(BaseIslandWindow, deps) {
         this.win.setOpacity(1);
         // 空闲态穿透 + 转发：条的可点击性由渲染层 mouseenter → ISLAND_ENTER 开启，
         // 和刘海模式同一套机制。
+        this.win.setIgnoreMouseEvents(true, { forward: true });
+      } else if (next === "floating") {
+        // Sit below the menu bar or system island. fixPanel would pin the
+        // window over that housing, so floating never calls it.
+        this.stopDragFollow();
+        this._dragOrigin = null;
+        this._dockDragging = false;
+        this._isFullscreenHidden = false;
+        this._isFocusHidden = false;
+        this.isHoverRevealedWhileFullscreenHidden = false;
+        this.shouldConcealAfterCloseAnimation = false;
+        this.applyFloatingBounds();
+        this.win.setOpacity(1);
         this.win.setIgnoreMouseEvents(true, { forward: true });
       } else if (changed) {
         this.stopDragFollow();
@@ -283,6 +298,18 @@ function createDockableIslandWindow(BaseIslandWindow, deps) {
       this.win.setBounds(this.dockGeometry().bounds);
       this.sendDockState();
     }
+    applyFloatingBounds() {
+      if (this.win.isDestroyed() || this._placement !== "floating") return;
+      this.win.setBounds(floatingWindowBounds(this.currentTarget.display, this.currentTarget.screenInfo));
+    }
+    moveToDisplay(target, options) {
+      if (this._placement !== "floating") return super.moveToDisplay(target, options);
+      if (this.win.isDestroyed()) return;
+      this.currentTarget = target;
+      this.send(IPC.ISLAND_NOTCH_INFO, this.buildNotchInfo(target));
+      this.applyFloatingBounds();
+      this.syncWindowToCurrentState();
+    }
     /** 把完整 dock 状态推给渲染层。渲染层只照着画，不自行推断。 */
     sendDockState() {
       this.send(IPC.ISLAND_PLACEMENT, this.dockState());
@@ -291,7 +318,7 @@ function createDockableIslandWindow(BaseIslandWindow, deps) {
       const state = {
         placement: this._placement,
         edge: this._dockEdge,
-        mode: this.isDocked ? this.dockMode : "notch"
+        mode: this.isDocked ? this.dockMode : this._placement === "floating" ? "floating" : "notch"
       };
       if (this.isDocked && !this._dockDragging) state.strip = this.dockGeometry().strip;
       return state;
@@ -370,8 +397,10 @@ function attachIslandDock(iw, coordinator, log) {
     }
   };
   let applied = "notch";
-  const applySettings = (settings) => {
-    const placement = settings?.islandPlacement === "docked" ? "docked" : "notch";
+  const applySettings = (settings, screenInfo) => {
+    const info = screenInfo || iw.currentTarget?.screenInfo;
+    const displayId = info?.displayId ?? iw.currentTarget?.display?.id;
+    const placement = resolveIslandPresentation(settings, displayId, info);
     if (placement === applied) return;
     applied = placement;
     try {

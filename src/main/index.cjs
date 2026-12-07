@@ -1052,6 +1052,7 @@ async function runIslandApp() {
       log.info("[main] displayChanged → moving island to:", t.screenInfo.label);
       coordinator.handleDisplayChanged();
       islandWindow?.moveToDisplay(t, { force: !!reason });
+      islandDock?.applySettings(coordinator.getSettings(), t.screenInfo);
     });
   }
   function startIsland({ expandAfterOnboarding = false } = {}) {

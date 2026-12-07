@@ -4,7 +4,22 @@
 #import <objc/runtime.h>
 #include <node_api.h>
 #include <dispatch/dispatch.h>
+#include <sys/sysctl.h>
 #include <string>
+
+static NSString *MachineModel(void) {
+  static NSString *cached = nil;
+  if (cached) return cached;
+  char buffer[128];
+  size_t length = sizeof(buffer);
+  if (sysctlbyname("hw.model", buffer, &length, NULL, 0) != 0 || length == 0) {
+    cached = @"";
+    return cached;
+  }
+  buffer[sizeof(buffer) - 1] = 0;
+  cached = [NSString stringWithUTF8String:buffer] ?: @"";
+  return cached;
+}
 
 static napi_env g_env = nullptr;
 static napi_ref g_frontmost = nullptr, g_screens = nullptr, g_space = nullptr, g_fileDrop = nullptr;
@@ -234,7 +249,7 @@ static napi_value Screens(napi_env env, napi_callback_info info) {
     // is the menu bar; using frame.height - visible.height includes the Dock
     // and pushes the Island down on external displays.
     CGFloat menuBarHeight = MAX(0, NSMaxY(frame) - NSMaxY(visible));
-    napi_value o = Obj(env); Num(env,o,"width",frame.size.width); Num(env,o,"height",frame.size.height); Num(env,o,"scaleFactor",screen.backingScaleFactor); Bool(env,o,"isMain", screen == NSScreen.mainScreen); Num(env,o,"cgDisplayId",did); Set(env,o,"localizedName",String(env, screen.localizedName)); Bool(env,o,"hasNotch",notch); Num(env,o,"notchHeight",notch ? safe.top : 0); Num(env,o,"notchWidth",notch ? frame.size.width - left - (frame.size.width-right) : 0); Num(env,o,"menuBarHeight",menuBarHeight); Num(env,o,"screenWidth",frame.size.width); Num(env,o,"screenHeight",frame.size.height); Num(env,o,"screenOriginX",frame.origin.x); Num(env,o,"screenOriginY",frame.origin.y); napi_set_element(env,array,(uint32_t)i++,o);
+    napi_value o = Obj(env); Num(env,o,"width",frame.size.width); Num(env,o,"height",frame.size.height); Num(env,o,"scaleFactor",screen.backingScaleFactor); Bool(env,o,"isMain", screen == NSScreen.mainScreen); Num(env,o,"cgDisplayId",did); Set(env,o,"localizedName",String(env, screen.localizedName)); Bool(env,o,"hasNotch",notch); Num(env,o,"notchHeight",notch ? safe.top : 0); Num(env,o,"notchWidth",notch ? frame.size.width - left - (frame.size.width-right) : 0); Num(env,o,"menuBarHeight",menuBarHeight); Num(env,o,"screenWidth",frame.size.width); Num(env,o,"screenHeight",frame.size.height); Num(env,o,"screenOriginX",frame.origin.x); Num(env,o,"screenOriginY",frame.origin.y); Bool(env,o,"builtin", CGDisplayIsBuiltin(did)); Set(env,o,"modelIdentifier", String(env, MachineModel())); napi_set_element(env,array,(uint32_t)i++,o);
   }
   return array;
 }

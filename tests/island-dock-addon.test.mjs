@@ -204,6 +204,17 @@ test("syncWindowToCurrentState re-applies dock bounds (fixPanel may have thrown 
   assert.deepEqual(baseCalls, [["syncWindowToCurrentState"]], "still lets the base finish its own bookkeeping");
 });
 
+test("floating placement sits below the menu bar and does not call fixPanel", () => {
+  const { iw, win, fixPanelCalls } = makeHarness();
+  iw.setPlacement("floating");
+  assert.equal(iw.dockState().placement, "floating");
+  assert.equal(iw.dockState().mode, "floating");
+  assert.equal(fixPanelCalls.length, 0);
+  assert.equal(win.pos[1], 25 + 6);
+  assert.equal(win.size[0], 740);
+  assert.ok(win.pos[1] > 0);
+});
+
 test("switching back to notch restores the original window size before handing geometry to the base", () => {
   const { iw, win, baseCalls, fixPanelCalls } = makeHarness({ initialPlacement: { placement: "docked", dock: { edge: "left", offset: 0.5 } } });
   assert.notDeepEqual(win.size, [740, 750]);
