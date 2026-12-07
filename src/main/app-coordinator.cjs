@@ -636,6 +636,7 @@ function createAppCoordinatorClass({
       void this.sessionSearch.start();
       this.syncRemoteBridge();
       this.quotaService.start();
+      this.quotaService.setAntigravityEnabled(this.settings.antigravityQuotaEnabled === true);
       void this.atollIntegration.sync(this.settings);
       this.processMonitor.start();
       this.mediaService.start();
@@ -1520,6 +1521,7 @@ function createAppCoordinatorClass({
         }
       }
       this.settings = { ...this.settings, ...partial };
+      if ("antigravityQuotaEnabled" in (partial ?? {})) this.quotaService.setAntigravityEnabled(this.settings.antigravityQuotaEnabled === true);
       Object.assign(this.settings, normalizeAtollSettings(this.settings));
       // Alma 审批桥跟随开关与审批模式（bridge/trust/native）即时启停。
       if (("hookToggles" in (partial ?? {})) || ("approvalModes" in (partial ?? {}))) {

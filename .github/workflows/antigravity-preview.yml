@@ -1,0 +1,38 @@
+name: Antigravity quota preview
+
+on:
+  pull_request:
+    paths:
+      - 'src/main/antigravity-quota.cjs'
+      - '.github/workflows/antigravity-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:assets
+      - run: npm run build:native
+      - name: Build macOS preview
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --mac dir --arm64 --publish never
+      - name: Verify packaged application starts
+        run: node scripts/smoke-mac-system-status.mjs release/mac-arm64/WorkIsland.app
+      - name: Archive preview
+        run: ditto -c -k --sequesterRsrc --keepParent release/mac-arm64/WorkIsland.app "$RUNNER_TEMP/WorkIsland-Preview.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkIsland-Antigravity-Preview
+          path: ${{ runner.temp }}/WorkIsland-Preview.zip
+          if-no-files-found: error

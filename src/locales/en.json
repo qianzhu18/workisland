@@ -383,6 +383,8 @@
   "settings.general.display.quota.description": "Show locally available usage quota at the top of the panel.",
   "settings.general.display.quota.label": "Show quota",
   "settings.general.display.quota.title": "Show Usage Quota",
+  "settings.general.display.antigravityQuota.title": "Antigravity Gemini quota",
+  "settings.general.display.antigravityQuota.description": "Opt in to check the signed-in Antigravity CLI account every five minutes. Requires agy 1.5.22 or newer; this is not Gemini app quota.",
   "settings.general.display.saved": "Saved Display",
   "settings.general.display.sectionTitle": "Display",
   "settings.general.display.selectionHint": "{display}. Click Refresh after connecting an external display to select it.",

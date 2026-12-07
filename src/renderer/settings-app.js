@@ -521,6 +521,7 @@ function generalPage() {
   display.append(
     row(t("settings.general.display.label"), t("settings.general.display.selectionHint", { display: displayDescription }), displayControl),
     row(t("settings.general.display.quota.title"), t("settings.general.display.quota.description"), toggle(state.settings.showUsageQuota, v => save({ showUsageQuota: v }), t("settings.general.display.quota.label"))),
+    row(t("settings.general.display.antigravityQuota.title"), t("settings.general.display.antigravityQuota.description"), toggle(state.settings.antigravityQuotaEnabled, v => save({ antigravityQuotaEnabled: v }), t("settings.general.display.antigravityQuota.title"))),
     row(t("settings.general.display.haptics.title"), t("settings.general.display.haptics.description"), toggle(state.settings.hapticFeedback, v => save({ hapticFeedback: v }), t("settings.general.display.haptics.title")))
   );
   const lifecycle = section(t("settings.general.app.sectionTitle"), t("settings.general.app.description"));

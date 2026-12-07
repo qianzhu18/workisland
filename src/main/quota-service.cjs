@@ -8,6 +8,7 @@ const child_process = require("node:child_process");
 const util = require("node:util");
 const log = require("electron-log");
 const { IPC } = require("../shared/ipc.cjs");
+const { readAntigravityQuota } = require("./antigravity-quota.cjs");
 
 const CACHE_PATH = process.platform === "win32" ? path.join(os.tmpdir(), "flux-rl.json") : "/tmp/flux-rl.json";
 function formatMinutes$1(minutes) {
@@ -443,6 +444,34 @@ function summarize(q) {
 }
 class QuotaService {
   quotaMap = {};
+  antigravityEnabled = false;
+  antigravityRequest = 0;
+  antigravityLastFetch = 0;
+  setAntigravityEnabled(enabled) {
+    this.antigravityEnabled = enabled === true;
+    this.antigravityRequest++;
+    if (this.antigravityEnabled && !this.stopped) void this.refreshAntigravity();
+    else if (this.quotaMap.antigravity) {
+      const { antigravity, ...rest } = this.quotaMap;
+      this.quotaMap = rest;
+      for (const listener of this.subscribers) listener(this.getQuotaMap());
+      this.broadcast("antigravity-disabled");
+    }
+  }
+  async refreshAntigravity() {
+    if (!this.antigravityEnabled || this.stopped) return;
+    this.antigravityLastFetch = Date.now();
+    const request = ++this.antigravityRequest;
+    const quota = await readAntigravityQuota();
+    if (this.stopped || !this.antigravityEnabled || request !== this.antigravityRequest) return;
+    if (quota) this.commit("antigravity", quota, "agy-usage");
+    else if (this.quotaMap.antigravity) {
+      const { antigravity, ...rest } = this.quotaMap;
+      this.quotaMap = rest;
+      for (const listener of this.subscribers) listener(this.getQuotaMap());
+      this.broadcast("antigravity-unavailable");
+    }
+  }
   subscribers = new Set();
   subscribe(listener) {this.subscribers.add(listener);return ()=>this.subscribers.delete(listener);}
   islandWindow = null;
@@ -473,6 +502,7 @@ class QuotaService {
   stopped = false;
   start() {
     this.stopped = false;
+    if (this.antigravityEnabled) void this.refreshAntigravity();
     this.refreshClaude("initial");
     this.refreshCodex("initial");
     this.attachClaudeWatcher();
@@ -562,6 +592,7 @@ class QuotaService {
    * 路径定期主动 pull 一次兜底 notification 丢失。
    */
   heartbeat() {
+    if (this.antigravityEnabled && Date.now() - this.antigravityLastFetch >= 300000) void this.refreshAntigravity();
     if (!this.codexWatcher) this.attachCodexWatcher();
     if (!this.claudeWatcher && !this.claudeDirWatcher) this.attachClaudeWatcher();
     this.refreshClaude("heartbeat");
@@ -596,6 +627,7 @@ class QuotaService {
   }
   stop() {
     this.stopped = true;
+    this.antigravityRequest++;
     this.codexClient?.stop();
     this.codexClient = null;
     this.codexAppServerActive = false;
@@ -769,7 +801,7 @@ class QuotaService {
     }, DEBOUNCE_MS);
   }
   broadcast(reason) {
-    const sig = `${summarize(this.quotaMap.claude)}|${summarize(this.quotaMap.codex)}`;
+    const sig = `${summarize(this.quotaMap.claude)}|${summarize(this.quotaMap.codex)}|${summarize(this.quotaMap.antigravity)}`;
     if (sig === this.lastBroadcastSig) return;
     if (!this.islandWindow || this.islandWindow.isDestroyed()) {
       log.info("[QuotaService] broadcast skipped (no island window) reason=%s", reason);
