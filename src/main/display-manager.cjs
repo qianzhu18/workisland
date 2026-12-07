@@ -3,6 +3,7 @@
 const electron = require("electron");
 const log = require("electron-log");
 const { EventEmitter } = require("node:events");
+const { screenHasSystemDynamicIsland } = require("../shared/island-surface.mjs");
 
 function normalizeDisplayPreference(preference) {
   return preference === "active" ? "auto" : preference;
@@ -38,7 +39,13 @@ function createDisplayManagerClass({
         screenHeight: display.bounds.height,
         scaleFactor: display.scaleFactor,
         isMain: display.id === primaryId,
-        menuBarHeight: raw?.menuBarHeight ?? 0
+        menuBarHeight: raw?.menuBarHeight ?? 0,
+        builtin: raw?.builtin === true,
+        modelIdentifier: typeof raw?.modelIdentifier === "string" ? raw.modelIdentifier : "",
+        systemDynamicIsland: screenHasSystemDynamicIsland({
+          builtin: raw?.builtin === true,
+          modelIdentifier: raw?.modelIdentifier
+        })
       };
       return { display, screenInfo };
     });

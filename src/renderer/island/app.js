@@ -12,6 +12,19 @@ import { resolveFocusLossPresentation, shouldCollapseOnFocusLoss } from "./focus
 import { u as useIslandDock, D as DockStatusDot } from "./dock/use-island-dock.js";
 import { applyIslandAppearance } from "./theme.mjs";
 import { shouldDeferAgentSurface } from "./components/terminal-notification-policy.mjs";
+import {
+  CLOSE_WINDOW_RESIZE_DELAY_MS as SURFACE_CLOSE_RESIZE_MS,
+  HOVER_OPEN_DELAY_MS as SURFACE_HOVER_OPEN_MS,
+  NOTIFICATION_HIGHLIGHT_MS,
+  armNotificationHighlight,
+  collectSubagentMiniIslands,
+  createHighlightState,
+  openIslandBodyWidth,
+  placeMiniIslands,
+  sideNoticeFromSessions,
+  takeHighlightOnOpen,
+  withSystemIslandHole
+} from "../../shared/island-surface.mjs";
 const useSessionStore = create((set) => ({
   sessions: [],
   terminalReveal: null,
@@ -132,9 +145,9 @@ function useIslandAnimation() {
 }
 const WINDOW_W = 740;
 const WINDOW_H = 750;
-const HOVER_OPEN_DELAY_MS = 200;
+const HOVER_OPEN_DELAY_MS = SURFACE_HOVER_OPEN_MS;
 const MOUSE_LEAVE_CLOSE_DELAY_MS = 300;
-const CLOSE_WINDOW_RESIZE_DELAY_MS = 300;
+const CLOSE_WINDOW_RESIZE_DELAY_MS = SURFACE_CLOSE_RESIZE_MS;
 const OPEN_WINDOW_SHADOW_MARGIN_PX = 32;
 function isTerminalPageVisible() {
   return Boolean(document.querySelector('.terminal-panel[data-terminal-viewing="true"]'));
@@ -144,6 +157,25 @@ function isToolboxInteractionFocused() {
   if (document.querySelector('.terminal-native-host[data-native-visible="true"]')) return true;
   if (document.documentElement.hasAttribute('data-toolbar-dragging') || document.querySelector('.toolbar-overflow')) return true;
   return Boolean(document.activeElement?.closest?.(".toolbox-panel input, .toolbox-panel textarea, .terminal-host"));
+}
+class IslandRenderGuard extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error) {
+    console.error("[island] card render failed", error);
+  }
+  componentDidUpdate(prev) {
+    if (this.state.error && prev.resetKey !== this.props.resetKey) this.setState({ error: null });
+  }
+  render() {
+    if (this.state.error) return this.props.fallback ?? null;
+    return this.props.children;
+  }
 }
 function IslandApp() {
   useIslandState();
@@ -169,6 +201,9 @@ function IslandApp() {
   const switchSessionTick = useSessionStore((s) => s.switchSessionTick);
   const switchSessionDirection = useSessionStore((s) => s.switchSessionDirection);
   const { notchStatus, transitionClass, isPopping, open, close, pop } = useIslandAnimation();
+  const highlightRef = reactExports.useRef(createHighlightState());
+  const highlightWasOpen = reactExports.useRef(false);
+  const [highlightSessionId, setHighlightSessionId] = reactExports.useState(null);
   const panelLayerRef = reactExports.useRef(null);
   const [panelHeight, setPanelHeight] = reactExports.useState(300);
   const [mounted, setMounted] = reactExports.useState(false);
@@ -625,6 +660,10 @@ function IslandApp() {
       clearTimeout(collapsePanelToPillTimerRef.current);
       collapsePanelToPillTimerRef.current = null;
     }
+    highlightRef.current = armNotificationHighlight(highlightRef.current, {
+      reason: openReason,
+      sessionId: surface.actionableSessionId
+    });
     open();
     const focusedSession = (surface.type === "sessionList" || surface.type === "completion") && surface.actionableSessionId ? sessions.find((s) => s.id === surface.actionableSessionId) : void 0;
     if ((surface.type === "sessionList" || surface.type === "completion") && surface.actionableSessionId && !focusedSession) {
@@ -636,7 +675,22 @@ function IslandApp() {
     return () => {
       if (attentionNotifTimer.current) clearTimeout(attentionNotifTimer.current);
     };
-  }, [surface, sessions]);
+  }, [surface, sessions, openReason]);
+  reactExports.useEffect(() => {
+    const isOpened = notchStatus === "opened";
+    const opening = isOpened && !highlightWasOpen.current;
+    highlightWasOpen.current = isOpened;
+    if (!opening) {
+      if (!isOpened) setHighlightSessionId(null);
+      return;
+    }
+    const taken = takeHighlightOnOpen(highlightRef.current, true);
+    highlightRef.current = taken.state;
+    setHighlightSessionId(taken.sessionId);
+    if (!taken.sessionId) return;
+    const timer = setTimeout(() => setHighlightSessionId((current) => current === taken.sessionId ? null : current), NOTIFICATION_HIGHLIGHT_MS);
+    return () => clearTimeout(timer);
+  }, [notchStatus]);
   // 通知自动收起计时器：只在 surface 变化时设定一次，不依赖 sessions。
   // 旧逻辑把计时器放在 [surface, sessions] 依赖的 effect 里，导致任务运行期间
   // 每次 session 更新（每秒多次）都重置 5 秒计时器，surface 一直不收起，
@@ -724,7 +778,15 @@ function IslandApp() {
     }
     return extra;
   }
-  const pillExtra = getPillExtra();
+  const visibleSessions = sessions.filter(isVisibleInIsland);
+  const sideNoticeModel = sideNoticeFromSessions(visibleSessions);
+  const sideNotice = sideNoticeModel ? {
+    ...sideNoticeModel,
+    right: sideNoticeModel.rightCount
+      ? t(sideNoticeModel.rightKey, { count: sideNoticeModel.rightCount })
+      : t(sideNoticeModel.rightKey)
+  } : null;
+  const pillExtra = Math.max(getPillExtra(), sideNotice ? 200 : 0);
   const pillWidth = Math.min(Math.max(notchW, 126) + pillExtra, maxPillBodyWidth);
   const desiredPanelWidth = isSystemNotice ? noticeLayout.width : notchInfo.screenWidth > 0 ? Math.max(680, Math.min(740, notchInfo.screenWidth * 0.46)) : 680;
   const panelWidth = Math.min(desiredPanelWidth, maxPanelBodyWidth);
@@ -777,17 +839,26 @@ function IslandApp() {
     windowWidth: WINDOW_W
   });
   const openedShape = getIslandClipShape({
-    bodyWidth: panelWidth,
+    bodyWidth: openIslandBodyWidth(panelWidth, maxPanelBodyWidth),
     bottom: actualPanelH,
     bottomRadius: openedBottomR,
-    topInset: 8,
+    topInset: 0,
     topRadius: openedTopR,
     windowWidth: WINDOW_W
   });
-  const clipPath = mounted ? isOpen ? openedShape.clipPath : closedShape.clipPath : closedShape.clipPath;
+  const baseClipPath = mounted ? isOpen ? openedShape.clipPath : closedShape.clipPath : closedShape.clipPath;
   const transition = mounted ? transitionClass : "";
   // 贴边落位（可选附件）：落位是 notch 时下面每个表达式都退回原样。
   const dock = useIslandDock({ mounted, isOpen, transitionClass, actualPanelH, panelHeight, pillWidth, notchH, hoverOpenTimer, requestCollapse: useSessionStore.getState().requestCollapse });
+  const wrapSystemIsland = notchInfo.systemDynamicIsland === true && dock.placement !== "floating" && !dock.active;
+  const clipPath = wrapSystemIsland
+    ? withSystemIslandHole(baseClipPath, {
+      windowWidth: WINDOW_W,
+      width: notchW,
+      height: notchH,
+      radius: Math.min(notchH / 2, 18)
+    })
+    : baseClipPath;
   const appearanceBackgroundShape = isOpen ? openedShape : closedShape;
   const appearanceBackgroundFrameStyle = {
     left: appearanceBackgroundShape.left,
@@ -854,6 +925,7 @@ function IslandApp() {
     return () => document.documentElement.removeAttribute('data-terminal-dock-over');
   }, [terminalDrag]);
   reactExports.useEffect(() => {
+    if (!terminalEnabled || (!isOpen && !terminalDrag?.active)) return;
     let frame;
     const update = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
       const target = document.querySelector(isOpen ? '.island-panel-layer' : '.pill');
@@ -863,7 +935,7 @@ function IslandApp() {
     for (const target of document.querySelectorAll('.island-panel-layer,.pill')) observer.observe(target);
     window.addEventListener('resize', update); update();
     return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', update); };
-  }, [isOpen]);
+  }, [isOpen, terminalEnabled, terminalDrag?.active]);
   const handlePillClick = reactExports.useCallback(() => {
     if (mouseLeaveCloseTimer.current) {
       clearTimeout(mouseLeaveCloseTimer.current);
@@ -1042,6 +1114,18 @@ function IslandApp() {
     },
     [collapsePanelToPill]
   );
+  const mini = !isOpen && !dock.active ? collectSubagentMiniIslands(visibleSessions) : { islands: [], overflow: 0 };
+  const placedMinis = placeMiniIslands(mini.islands, {
+    pillLeft: closedShape.left,
+    pillWidth: closedShape.outerWidth,
+    windowWidth: WINDOW_W,
+    pillHeight: notchH
+  });
+  const rightMostMini = placedMinis.filter((item) => item.side === "right").at(-1);
+  const overflowLeft = Math.min(
+    WINDOW_W - 36,
+    rightMostMini ? rightMostMini.x + rightMostMini.width + 6 : closedShape.left + closedShape.outerWidth + 8
+  );
   return /* @__PURE__ */ React.createElement(
     "div",
     {
@@ -1058,6 +1142,30 @@ function IslandApp() {
           width: isOpen ? openedShape.outerWidth : closedShape.outerWidth
         }
       }
+    ),
+    placedMinis.length > 0 && /* @__PURE__ */ React.createElement(
+      "div",
+      { className: "subagent-minis", "aria-hidden": false },
+      placedMinis.map((item) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: item.id,
+          type: "button",
+          className: `subagent-mini is-${item.side}`,
+          style: { left: item.x, top: item.y, width: item.width, height: item.height },
+          title: item.detail ? `${item.label} · ${item.detail}` : item.label,
+          "aria-label": t("island.subagent.mini", { label: item.label }),
+          onClick: () => {
+            presentSurface({ type: "sessionList", actionableSessionId: item.parentSessionId }, "click");
+            open();
+          }
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "subagent-mini-label" }, item.label)
+      )),
+      (mini.overflow + mini.islands.length - placedMinis.length) > 0 && /* @__PURE__ */ React.createElement("span", {
+        className: "subagent-mini-overflow",
+        style: { left: overflowLeft, top: Math.max(0, (notchH - 22) / 2) }
+      }, t("island.subagent.overflow", { count: mini.overflow + mini.islands.length - placedMinis.length }))
     ),
     /* @__PURE__ */ React.createElement(
       "div",
@@ -1091,6 +1199,8 @@ function IslandApp() {
             hasAttention,
             hasNotch: notchInfo.hasNotch,
             notchWidth: notchW,
+            pillWidth,
+            sideNotice,
             useNotchMedia: notchInfo.hasNotch,
             visibleCount,
             hasUpdate,
@@ -1110,7 +1220,7 @@ function IslandApp() {
           className: `island-panel-layer${isOpen ? "" : " is-hidden"}${isSystemNotice ? " is-system-notice" : ""}${dock.panelLayerClass}`,
           style: dock.panelLayerStyle ?? { width: panelWidth }
         },
-        /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement(IslandRenderGuard, { resetKey: `${visibleSessions.map((session) => session.id).join(",")}:${surface?.type || ""}`, fallback: null }, React.createElement(
           IslandPanel,
           {
             sessions,
@@ -1120,6 +1230,7 @@ function IslandApp() {
             systemNoticeLayout: noticeLayout,
             notchHeight: notchH,
             notchWidth: notchInfo.hasNotch ? notchInfo.notchWidth + 16 : 0,
+            highlightSessionId,
             panelMaxHeightPx: effectivePanelMaxHeightPx,
             onReturnToAtoll: atollPanelMode ? collapsePanelToPill : undefined,
             agentQuotas,
@@ -1161,7 +1272,7 @@ function IslandApp() {
             onUpdateInstall: handleUpdateInstall,
             onOpenRelease: handleOpenReleaseNotes
           }
-        )
+        ))
       )
     )
   );

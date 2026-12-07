@@ -43,6 +43,12 @@ test("missing pricing returns unknown, never a fake zero", () => {
   assert.equal(result.unknownTokens, 600);
 });
 
+test("a missing pricing table or a non-string model does not throw", () => {
+  assert.equal(lookupModel(null, "gpt-5"), null);
+  assert.equal(lookupModel(undefined, { model: "gpt-5" }), null);
+  assert.equal(lookupModel(BUNDLED_PRICING_SNAPSHOT, null), null);
+});
+
 test("vendor prefixes and dated variants resolve to base models", () => {
   assert.equal(normalizeModelName("anthropic/claude-sonnet-4-20250514"), "claude-sonnet-4-20250514");
   const entry = lookupModel(BUNDLED_PRICING_SNAPSHOT, "claude-sonnet-4-20250514");

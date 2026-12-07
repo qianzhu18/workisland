@@ -267,6 +267,15 @@
   cursor: pointer;
 }
 
+.session-row.is-notified {
+  animation: session-row-notified 1.6s ease-out 1;
+}
+
+@keyframes session-row-notified {
+  0%, 18% { background: rgba(110, 159, 255, 0.34); }
+  100% { background: transparent; }
+}
+
 .session-icon {
   width: 32px;
   height: 32px;

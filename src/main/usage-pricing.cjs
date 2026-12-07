@@ -66,6 +66,7 @@ function normalizeLitellmEntry(entry) {
 
 /** 在定价表中查找模型：精确命中 -> 去厂牌前缀 -> 最长前缀匹配（带日期后缀的变体）。 */
 function lookupModel(models, model) {
+  if (!models || typeof models !== "object") return null;
   const norm = normalizeModelName(model);
   if (!norm) return null;
   if (models[norm]) return models[norm];

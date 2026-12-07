@@ -51,6 +51,7 @@ const {
 } = require("./appearance.cjs");
 const { normalizeLanguagePreference } = require("./locale.cjs");
 const { OFFICIAL_TEMPLATE_ID, DEFAULT_APPEARANCE_TEMPLATE, normalizeAppearanceTemplate, normalizeAppearanceOverrides } = require("./template-defaults.cjs");
+const { normalizeDisplayPresentations } = require("./island-surface.mjs");
 
 const DEFAULT_SOUND_EVENTS = {
   appLaunch: { enabled: true },
@@ -114,6 +115,10 @@ const DEFAULT_SETTINGS = {
     autoDetectProbing: false
   },
   islandPlacement: "notch",
+  // Per-display choice: "notch" (notch-style island) or "floating".
+  // Empty means the display default. A global islandPlacement of "docked"
+  // still docks to an edge on every display.
+  displayPresentations: {},
   // 贴边状态：edge 为所贴的边，offset 是沿边位置的 0-1 比例（跨分辨率仍成立）。
   islandDock: { edge: "right", offset: 0.25 },
   hoverToOpen: true,
@@ -379,6 +384,7 @@ function mergeSettings(parsed = {}) {
     ? parsed.clipboardRetentionHours
     : DEFAULT_SETTINGS.clipboardRetentionHours;
   merged.clearSessionsEnabled = parsed.clearSessionsEnabled !== false;
+  merged.displayPresentations = normalizeDisplayPresentations(parsed.displayPresentations);
   merged.shelfQuickShareProvider = typeof parsed.shelfQuickShareProvider === "string" && parsed.shelfQuickShareProvider.trim().length > 0 && parsed.shelfQuickShareProvider.length <= 160
     ? parsed.shelfQuickShareProvider.trim()
     : DEFAULT_SETTINGS.shelfQuickShareProvider;

@@ -1,6 +1,7 @@
 "use strict";
 
 import { getLanguagePreference, getLocale, initializeI18n, onLocaleChange, setLanguagePreference, t } from "./shared/i18n.js";
+import { resolveIslandPresentation } from "../shared/island-surface.mjs";
 import { localizedRuntimeText } from "./shared/localized-runtime-text.mjs";
 import {
   appearanceForMaterial,
@@ -523,6 +524,23 @@ function generalPage() {
     row(t("settings.general.display.quota.title"), t("settings.general.display.quota.description"), toggle(state.settings.showUsageQuota, v => save({ showUsageQuota: v }), t("settings.general.display.quota.label"))),
     row(t("settings.general.display.haptics.title"), t("settings.general.display.haptics.description"), toggle(state.settings.hapticFeedback, v => save({ hapticFeedback: v }), t("settings.general.display.haptics.title")))
   );
+  for (const d of state.displays || []) {
+    const id = String(d.displayId);
+    const saved = state.settings.displayPresentations?.[id];
+    const fallback = resolveIslandPresentation({ displayPresentations: {} }, id, d);
+    const value = saved === "floating" || saved === "notch" ? saved : fallback === "floating" ? "floating" : "notch";
+    const label = d.label || t("settings.general.display.named", { id });
+    display.append(row(
+      t("settings.general.display.presentation.row", { display: label }),
+      t("settings.general.display.presentation.description"),
+      select(value, [
+        ["notch", t("settings.general.display.presentation.notch")],
+        ["floating", t("settings.general.display.presentation.floating")]
+      ], (next) => save({
+        displayPresentations: { ...(state.settings.displayPresentations || {}), [id]: next }
+      }), t("settings.general.display.presentation.title"))
+    ));
+  }
   const lifecycle = section(t("settings.general.app.sectionTitle"), t("settings.general.app.description"));
   lifecycle.append(
     row(t("settings.general.app.quitTitle"), t("settings.general.app.quitDescription"), button(t("settings.general.app.quitAction"), requestQuitApp, "danger"))

@@ -311,7 +311,7 @@ async function readCodexModelFromHead(transcriptPath) {
   try {
     for await (const item of readJsonLines(transcriptPath, { end: CODEX_MODEL_HEAD_BYTES })) {
       const p = item?.payload;
-      if (p?.type === "thread_settings_applied" && p.thread_settings?.model) return p.thread_settings.model;
+      if (p?.type === "thread_settings_applied" && typeof p.thread_settings?.model === "string") return p.thread_settings.model;
       if (p?.type === "turn_context" && typeof p.model === "string") return p.model;
     }
   } catch {
@@ -340,7 +340,7 @@ async function parseCodexTokens(transcriptPath) {
         const p = item?.payload;
         if (!p) continue;
         if (p.type === "token_count" && p.info?.total_token_usage) usage = p.info.total_token_usage;
-        if (p.type === "thread_settings_applied" && p.thread_settings?.model) model = p.thread_settings.model;
+        if (p.type === "thread_settings_applied" && typeof p.thread_settings?.model === "string") model = p.thread_settings.model;
         if (p.type === "turn_context" && typeof p.model === "string") model = p.model;
       }
     } catch (err) {

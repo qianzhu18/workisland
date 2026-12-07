@@ -5,6 +5,7 @@ const {
   normalizeIslandInteractionBounds,
   resolveDropProximityMouseMode
 } = require("./island-file-drop-interaction.cjs");
+const { pointInRect, systemIslandScreenRect } = require("../shared/island-surface.mjs");
 const { isShelfShareDrop, normalizeShelfShareBounds } = require("./shelf-drop-routing.cjs");
 
 function createWindowClasses(dependencies) {
@@ -140,9 +141,13 @@ function createWindowClasses(dependencies) {
       this.applyRequestedHeight(payload.height);
     };
     handleSyncClosedWindow = (event) => {
-      if (this.win.isDestroyed()) return;
-      if (event.sender !== this.win.webContents) return;
-      this.landClosedWindow();
+      try {
+        if (this.win.isDestroyed()) return;
+        if (event.sender !== this.win.webContents) return;
+        this.landClosedWindow();
+      } catch (error) {
+        log.warn("[IslandWindow] collapse failed:", error?.message || error);
+      }
     };
     handlePanelExpanded = (event) => {
       if (this.win.isDestroyed()) return;
@@ -150,10 +155,14 @@ function createWindowClasses(dependencies) {
       this.isPanelExpanded = true;
     };
     handlePanelCollapsed = (event) => {
-      if (this.win.isDestroyed()) return;
-      if (event.sender !== this.win.webContents) return;
-      this.isPanelExpanded = false;
-      this.syncDropProximityInteraction({ force: true });
+      try {
+        if (this.win.isDestroyed()) return;
+        if (event.sender !== this.win.webContents) return;
+        this.isPanelExpanded = false;
+        this.syncDropProximityInteraction({ force: true });
+      } catch (error) {
+        log.warn("[IslandWindow] collapse failed:", error?.message || error);
+      }
     };
     handleInteractionBounds = (event, bounds) => {
       if (this.win.isDestroyed() || event.sender !== this.win.webContents) return;
@@ -287,15 +296,35 @@ function createWindowClasses(dependencies) {
     }
     startDropProximityMonitor() {
       if (this.dropProximityTimer) return;
-      this.dropProximityTimer = setInterval(() => {
+      // The collapsed island only needs a slow cursor poll. File drags and the
+      // expanded panel still sample quickly so clicks are not dropped.
+      const tick = () => {
         this.syncDropProximityInteraction();
-      }, 50);
+        const fast = this.isPanelExpanded || this.fileDropInteraction.isActive();
+        const next = fast ? 50 : 120;
+        if (next === this.dropProximityDelay) return;
+        this.dropProximityDelay = next;
+        clearInterval(this.dropProximityTimer);
+        this.dropProximityTimer = setInterval(tick, next);
+        this.dropProximityTimer.unref?.();
+      };
+      this.dropProximityDelay = 120;
+      this.dropProximityTimer = setInterval(tick, 120);
       this.dropProximityTimer.unref?.();
     }
     syncDropProximityInteraction({ force = false } = {}) {
       if (this.terminalDragging) return;
       if (this.win.isDestroyed()) return;
       const point = electron.screen.getCursorScreenPoint();
+      if (pointInRect(point, systemIslandScreenRect(this.currentTarget?.display, this.currentTarget?.screenInfo))) {
+        this.dropProximityInteractive = false;
+        if (!this.forwardingSystemIsland) {
+          this.forwardingSystemIsland = true;
+          this.win.setIgnoreMouseEvents(true, { forward: true });
+        }
+        return;
+      }
+      this.forwardingSystemIsland = false;
       let pointerInside;
       if (this.isPanelExpanded) {
         const b = this.win.getBounds();
@@ -436,7 +465,9 @@ function createWindowClasses(dependencies) {
         scaleFactor: target.screenInfo.scaleFactor,
         notchHeight: target.screenInfo.notchHeight,
         notchWidth: target.screenInfo.notchWidth,
-        menuBarHeight: target.screenInfo.menuBarHeight
+        menuBarHeight: target.screenInfo.menuBarHeight,
+        displayId: target.screenInfo.displayId,
+        systemDynamicIsland: target.screenInfo.systemDynamicIsland === true
       };
     }
     getClosedHeight() {

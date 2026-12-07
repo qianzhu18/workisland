@@ -268,6 +268,15 @@ class CodexTranscriptWatcher extends EventEmitter {
   }
 
   readIncrement(file) {
+    try {
+      this.readIncrementBody(file);
+    } catch {
+      // Codex can rotate or replace a rollout between the stat and the read.
+      // Skip this pass instead of aborting the scan.
+    }
+  }
+
+  readIncrementBody(file) {
     const fileSystem = this.fs;
     let stat;
     try {
@@ -324,6 +333,15 @@ class CodexTranscriptWatcher extends EventEmitter {
   }
 
   readTail(file) {
+    try {
+      this.readTailBody(file);
+    } catch {
+      // A model or session read must not escape if the rollout disappears
+      // while it is being read. The next scan tries again.
+    }
+  }
+
+  readTailBody(file) {
     const fileSystem = this.fs;
     let stat;
     try {

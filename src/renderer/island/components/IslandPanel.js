@@ -218,7 +218,7 @@ function isValidPeriod(period) {
   return !!period && typeof period.total === "string" && period.total !== "-" && Number.isFinite(period.usedPct);
 }
 function isValidQuota(quota) {
-  return isValidPeriod(quota.daily) || isValidPeriod(quota.weekly);
+  return !!quota && typeof quota === "object" && (isValidPeriod(quota.daily) || isValidPeriod(quota.weekly));
 }
 function formatPct(pct) {
   const s = pct.toFixed(1);
@@ -230,6 +230,7 @@ function usagePctColor(pct) {
   return "#00F873";
 }
 function AgentQuotaCell({ tool, quota }) {
+  if (!quota || typeof quota !== "object") return null;
   const dailyValid = isValidPeriod(quota.daily);
   const weeklyValid = isValidPeriod(quota.weekly);
   const [showTooltip, setShowTooltip] = React.useState(false);
@@ -432,14 +433,14 @@ function formatDuration(seconds) {
   const m = Math.floor(s % 3600 / 60);
   return m ? `${h}h${String(m).padStart(2, "0")}m` : `${h}h`;
 }
-function useElapsed(session) {
+function useElapsed(session, ticking = true) {
   const isRunning = session.phase !== "completed";
   const [now, setNow] = React.useState(Date.now());
   React.useEffect(() => {
-    if (!isRunning) return;
+    if (!isRunning || ticking === false) return;
     const id = setInterval(() => setNow(Date.now()), 1e3);
     return () => clearInterval(id);
-  }, [isRunning]);
+  }, [isRunning, ticking]);
   const end = isRunning ? now : session.updatedAt;
   // 优先按本轮起点计时；老状态里没有该字段时退回整段语义
   const start = session.turnStartedAt ?? session.createdAt;
@@ -450,6 +451,8 @@ function SessionRow({
   session,
   isActive,
   isFollowUpOpen,
+  isHighlighted = false,
+  clocks = true,
   onClick,
   onFollowUpClick
 }) {
@@ -457,7 +460,7 @@ function SessionRow({
   const icon = resolveSessionIcon(session, statusIcons);
   const terminalApp = session.jumpTarget?.app;
   const cwd = session.jumpTarget?.workingDirectory;
-  const elapsed = useElapsed(session);
+  const elapsed = useElapsed(session, clocks);
   const latestUserPrompt = sanitizeAgentDisplayText(
     stripCwd(session.latestUserPrompt || "", cwd)
   );
@@ -479,7 +482,7 @@ function SessionRow({
   return /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: `session-row${isActive ? " is-active" : ""}`,
+      className: `session-row${isActive ? " is-active" : ""}${isHighlighted ? " is-notified" : ""}`,
       onClick
     },
     /* @__PURE__ */ React.createElement(
@@ -542,20 +545,21 @@ function formatSecondaryLine(info) {
 }
 function SubagentRow({
   info,
-  index
+  index,
+  clocks = true
 }) {
   const [, setTick] = React.useState(0);
   React.useEffect(() => {
-    if (!info.startedAt) return;
+    if (!info.startedAt || clocks === false) return;
     const id = setInterval(() => setTick((t) => t + 1), 1e3);
     return () => clearInterval(id);
-  }, [info.startedAt]);
+  }, [info.startedAt, clocks]);
   const primary = formatPrimaryLine(info);
   const secondary = formatSecondaryLine(info);
   const elapsed = formatElapsed(info.startedAt);
   return /* @__PURE__ */ React.createElement("div", { className: "subagent-item" }, /* @__PURE__ */ React.createElement("div", { className: "subagent-primary" }, /* @__PURE__ */ React.createElement("span", { className: "subagent-num" }, index, "."), /* @__PURE__ */ React.createElement("div", { className: "subagent-body" }, /* @__PURE__ */ React.createElement("div", { className: "subagent-primary-line" }, /* @__PURE__ */ React.createElement("span", { className: "subagent-primary-text" }, primary), elapsed ? /* @__PURE__ */ React.createElement("span", { className: "subagent-elapsed" }, elapsed) : null), secondary ? /* @__PURE__ */ React.createElement("div", { className: "subagent-secondary" }, /* @__PURE__ */ React.createElement("span", { className: "subagent-bullet", "aria-hidden": true }, "•"), /* @__PURE__ */ React.createElement("span", { className: "subagent-secondary-text" }, secondary)) : null)));
 }
-function SubagentList({ subagents }) {
+function SubagentList({ subagents, clocks = true }) {
   const [expanded, setExpanded] = React.useState(false);
   React.useEffect(() => {
     if (subagents.length <= MAX_VISIBLE) setExpanded(false);
@@ -563,8 +567,9 @@ function SubagentList({ subagents }) {
   if (!subagents || subagents.length === 0) return null;
   const hasOverflow = subagents.length > MAX_VISIBLE;
   const shown = expanded || !hasOverflow ? subagents : subagents.slice(0, MAX_VISIBLE);
+  const rowClocks = clocks;
   const overflowCount = subagents.length - MAX_VISIBLE;
-  return /* @__PURE__ */ React.createElement("div", { className: "subagent-card" }, /* @__PURE__ */ React.createElement("div", { className: "subagent-header" }, /* @__PURE__ */ React.createElement("span", { className: "subagent-header-title" }, "Subagents"), /* @__PURE__ */ React.createElement("span", { className: "subagent-header-badge" }, subagents.length)), /* @__PURE__ */ React.createElement("div", { className: "subagent-list" }, shown.map((info, i) => /* @__PURE__ */ React.createElement(SubagentRow, { key: info.agentId, info, index: i + 1 })), hasOverflow ? /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "subagent-card" }, /* @__PURE__ */ React.createElement("div", { className: "subagent-header" }, /* @__PURE__ */ React.createElement("span", { className: "subagent-header-title" }, "Subagents"), /* @__PURE__ */ React.createElement("span", { className: "subagent-header-badge" }, subagents.length)), /* @__PURE__ */ React.createElement("div", { className: "subagent-list" }, shown.map((info, i) => /* @__PURE__ */ React.createElement(SubagentRow, { key: info.agentId, info, index: i + 1, clocks: rowClocks })), hasOverflow ? /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1450,6 +1455,7 @@ function IslandPanel({
   clipboardHistoryEnabled = true,
   terminalEnabled = true,
   panelOpen = true,
+  highlightSessionId = null,
   usageDashboardEnabled = true,
   terminalSavedCommands = [],
   requestedToolboxModule = null,
@@ -1671,11 +1677,13 @@ function IslandPanel({
         {
           session,
           isActive: session.id === actionableId,
+          isHighlighted: session.id === highlightSessionId,
+          clocks: panelOpen,
           isFollowUpOpen,
           onClick: onSessionRowClick ? () => onSessionRowClick(session.id) : void 0,
           onFollowUpClick: openFollowUp
         }
-      ), session.activeSubagents && session.activeSubagents.length > 0 && /* @__PURE__ */ React.createElement(SubagentList, { subagents: session.activeSubagents }), (actionableCard || isFollowUpOpen) && /* @__PURE__ */ React.createElement("div", { className: "session-action-area" }, actionableCard, isFollowUpOpen && /* @__PURE__ */ React.createElement(
+      ), session.activeSubagents && session.activeSubagents.length > 0 && /* @__PURE__ */ React.createElement(SubagentList, { subagents: session.activeSubagents, clocks: panelOpen }), (actionableCard || isFollowUpOpen) && /* @__PURE__ */ React.createElement("div", { className: "session-action-area" }, actionableCard, isFollowUpOpen && /* @__PURE__ */ React.createElement(
         ContinuePromptInput,
         {
           session,

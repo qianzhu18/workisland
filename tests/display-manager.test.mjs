@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { EventEmitter } from 'node:events';
+
+const displayManagerRequire = createRequire(new URL('../src/main/display-manager.cjs', import.meta.url));
 
 function harness({ rawMissing = false } = {}) {
   const displays = [
@@ -18,7 +21,7 @@ function harness({ rawMissing = false } = {}) {
   });
   const module = { exports: {} };
   vm.runInNewContext(fs.readFileSync(new URL('../src/main/display-manager.cjs', import.meta.url), 'utf8'), {
-    module, require: name => ({ electron: { screen }, 'electron-log': console, 'node:events': { EventEmitter } })[name],
+    module, require: name => ({ electron: { screen }, 'electron-log': console, 'node:events': { EventEmitter } })[name] || displayManagerRequire(name),
     console, setTimeout, clearTimeout, queueMicrotask
   });
   const Manager = module.exports.createDisplayManagerClass({

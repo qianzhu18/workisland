@@ -22,6 +22,10 @@ const QUICK_MAX_TOKENS = 5e4;
 const MARATHON_MIN_MS = 60 * 60 * 1e3;
 const MARATHON_MIN_TOKENS = 2e5;
 
+function modelLabel(model) {
+  return typeof model === "string" && model.trim() ? model : "unknown";
+}
+
 function emptyBucket() {
   return {
     sessionCount: 0,
@@ -154,7 +158,7 @@ class UsageService {
       if (idx === undefined) continue;
       addToBucket(byDay[idx], record);
       addToBucket(bucketFor(byAgent, record.tool), record);
-      addToBucket(bucketFor(byModel, record.model || "unknown"), record);
+      addToBucket(bucketFor(byModel, modelLabel(record.model)), record);
       addToBucket(totals, record);
       if (record.isRemote) {
         remoteTokens += totalTokensOf(record);
@@ -198,7 +202,7 @@ class UsageService {
         s = {
           sessionId: record.sessionId,
           tool: record.tool,
-          model: record.model || "unknown",
+          model: modelLabel(record.model),
           firstTokenAt: record.timestamp,
           lastTokenAt: record.timestamp,
           inputTokens: 0,
@@ -218,7 +222,8 @@ class UsageService {
       s.cacheCreationTokens += record.cacheCreationTokens ?? 0;
       s.recordCount += 1;
       if (record.isRemote) s.isRemote = true;
-      if (record.model && record.model !== "unknown") s.model = record.model;
+      const named = modelLabel(record.model);
+      if (named !== "unknown") s.model = named;
       // peak context 估计：单条记录的 input+cacheRead+cacheCreation 峰值
       const ctx = (record.inputTokens ?? 0) + (record.cacheReadTokens ?? 0) + (record.cacheCreationTokens ?? 0);
       if (ctx > s.peakContextTokens) s.peakContextTokens = ctx;

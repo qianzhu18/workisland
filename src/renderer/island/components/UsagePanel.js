@@ -1,6 +1,7 @@
 import { R as React } from "../../vendor/react-runtime.js";
 import { A as AGENT_TOOL_LABELS } from "../../shared/settings.js";
 import { t } from "../../shared/i18n.js";
+import { safeCardText } from "../../../shared/island-surface.mjs";
 
 /**
  * PRD-015：Usage 看板（Island 工具箱「用量」模块）。
@@ -226,7 +227,7 @@ export function UsagePanel({ allowDataManagement = true } = {}) {
                 React.createElement(UsageTable, {
                   headers: [t("usage.column.model"), t("usage.column.input"), t("usage.column.output"), t("usage.column.cache"), t("usage.column.cost")],
                   rows: summary.byModel.map((m) => React.createElement("tr", { key: m.model },
-                    React.createElement("td", { className: "usage-cell-text usage-model-name", title: m.model }, m.model),
+                    React.createElement("td", { className: "usage-cell-text usage-model-name", title: safeCardText(m.model) }, safeCardText(m.model)),
                     React.createElement("td", { className: "usage-cell-text" }, formatTokens(m.inputTokens)),
                     React.createElement("td", { className: "usage-cell-text" }, formatTokens(m.outputTokens)),
                     React.createElement("td", { className: "usage-cell-text" }, formatTokens(m.cacheReadTokens + m.cacheCreationTokens)),
@@ -249,7 +250,7 @@ export function UsagePanel({ allowDataManagement = true } = {}) {
                   insights.sessions.map((s) => React.createElement("article", { key: s.sessionId, className: `usage-session is-${s.category}` },
                     React.createElement("div", { className: "usage-session-main" },
                       React.createElement("span", { className: "usage-session-tool" }, AGENT_TOOL_LABELS[s.tool] ?? s.tool),
-                      React.createElement("span", { className: "usage-session-model", title: s.model }, s.model),
+                      React.createElement("span", { className: "usage-session-model", title: safeCardText(s.model, "unknown") }, safeCardText(s.model, "unknown")),
                       s.isRemote && React.createElement("span", { className: "usage-badge is-remote" }, t("usage.remote"))
                     ),
                     React.createElement("div", { className: "usage-session-metrics" },

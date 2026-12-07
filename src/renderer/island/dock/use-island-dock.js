@@ -18,6 +18,7 @@ const INACTIVE = Object.freeze({
   dragging: false,
   edge: "right",
   mode: "notch",
+  placement: "notch",
   clipPath: null,
   wrapperClass: "",
   islandClass: "",
@@ -138,7 +139,7 @@ function useIslandDock({ mounted, isOpen, transitionClass, actualPanelH, panelHe
     return { strip, panel };
   }, [active, dragging, dock, stripBox, winSize, actualPanelH, panelHeight]);
 
-  if (!active) return INACTIVE;
+  if (!active) return { ...INACTIVE, placement: dock.placement === "floating" ? "floating" : "notch" };
   const strip = stripBox;
   // 胶囊层要贴的是形状的**平直本体**，不是含两端弧线的外沿：
   // 直接用外沿会让头像压在弧线上（看起来像贴着边缘、中间空一大块）。
@@ -167,6 +168,7 @@ function useIslandDock({ mounted, isOpen, transitionClass, actualPanelH, panelHe
     dragging,
     edge: dock.edge,
     mode: dock.mode,
+    placement: "docked",
     clipPath: dragging ? "none" : clips ? (mounted && isOpen ? clips.panel : clips.strip) : "none",
     // 形变期的 drop-shadow 优化沿用上游的 .island-pop-wrapper.is-morphing，
     // 附件不再自造一个同义类名。

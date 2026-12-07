@@ -116,6 +116,22 @@ test("truncation clears an unfinished tail before parsing replacement content", 
   assert.deepEqual(events.map((event) => event.type), ["turnStarted", "sessionStarted"]);
 });
 
+test("a rollout that disappears while its model is read does not throw", () => {
+  const watcher = new CodexTranscriptWatcher({
+    fsModule: {
+      ...fs,
+      openSync() {
+        const error = new Error("ENOENT");
+        error.code = "ENOENT";
+        throw error;
+      }
+    }
+  });
+  const file = createTrackedFile(createTranscript(jsonLine({ type: "turn_context", model: "gpt-5" })));
+  assert.doesNotThrow(() => watcher.readTail(file));
+  assert.doesNotThrow(() => watcher.readIncrement(file));
+});
+
 test("cold start recovers a running turn whose prompt precedes a large tool-output tail", () => {
   const record = payload => JSON.stringify({ timestamp: new Date().toISOString(), payload });
   const transcriptPath = createTranscript([
